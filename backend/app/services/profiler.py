@@ -6,6 +6,7 @@ and Frontend Screen 1 (`/onboarding`, #67).
 
 from __future__ import annotations
 
+from functools import lru_cache
 import math
 import os
 import re
@@ -16,6 +17,39 @@ from app.services.kbli import KbliEntry, load_kbli_catalog
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 VECTORS_PATH = REPO_ROOT / "data" / "kbli_vectors.npy"
+
+_STOPWORDS_ID = {
+    "saya",
+    "kami",
+    "usaha",
+    "bisnis",
+    "jualan",
+    "menjual",
+    "jual",
+    "buka",
+    "di",
+    "ke",
+    "dari",
+    "dan",
+    "atau",
+    "yang",
+    "untuk",
+    "dengan",
+    "pada",
+    "secara",
+    "skala",
+    "mikro",
+    "kecil",
+    "rumahan",
+    "rumah",
+}
+
+
+@lru_cache(maxsize=1)
+def _load_cached_vectors():
+    import numpy as np
+
+    return np.load(VECTORS_PATH)
 
 
 def _embed_query_gemini(description: str) -> list[float] | None:
@@ -47,7 +81,8 @@ def _embed_query_gemini(description: str) -> list[float] | None:
 
 def _lexical_fallback(description: str, entries: list[KbliEntry]) -> list[KbliCandidate]:
     """Deterministic lexical fallback when GEMINI_API_KEY is not configured (e.g., CI)."""
-    tokens = set(re.findall(r"\w+", description.lower()))
+    raw_tokens = set(re.findall(r"\w+", description.lower()))
+    tokens = (raw_tokens - _STOPWORDS_ID) or raw_tokens
     scored: list[tuple[float, KbliEntry]] = []
     for entry in entries:
         haystack = f"{entry.judul} {entry.deskripsi}".lower()
@@ -82,7 +117,7 @@ def match_kbli(description: str) -> list[KbliCandidate]:
             try:
                 import numpy as np
 
-                vectors = np.load(VECTORS_PATH)
+                vectors = _load_cached_vectors()
                 if len(vectors) == len(entries):
                     q = np.asarray(query_vec, dtype="float32")
                     sims = vectors @ q / (

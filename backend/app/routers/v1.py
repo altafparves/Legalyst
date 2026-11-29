@@ -85,6 +85,7 @@ def compliance_checklist(
         payload.business_scale if payload and payload.business_scale else None
     )
     description = payload.description if payload and payload.description else None
+    saved_risk_tier = None
 
     if kbli_code is None:
         if current_user is None:
@@ -96,6 +97,7 @@ def compliance_checklist(
         kbli_code = saved_profile.kbli_code
         business_scale = business_scale or saved_profile.business_scale
         description = description or saved_profile.description
+        saved_risk_tier = saved_profile.risk_tier
 
     if get_kbli_entry(kbli_code) is None:
         raise HTTPException(
@@ -108,6 +110,7 @@ def compliance_checklist(
         kbli_code=kbli_code,
         business_scale=business_scale or "mikro",
         description=description,
+        risk_tier_override=saved_risk_tier,
     )
 
 
