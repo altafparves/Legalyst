@@ -43,7 +43,7 @@ from app.services.kbli import get_kbli_entry
 logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-OSS_CSV_PATH = REPO_ROOT / "data" / "obligations_oss.csv"
+DATA_DIR = REPO_ROOT / "data"
 ALL_TRACKS: tuple[ObligationTrack, ...] = ("OSS", "PIRT", "HALAL", "SPT")
 
 _CHECKLIST_CACHE_TTL_SECONDS = 1800.0
@@ -55,11 +55,15 @@ def clear_checklist_cache() -> None:
     _CHECKLIST_SYNTHESIS_CACHE.clear()
 
 
-def _load_fallback_oss_rows() -> list[dict[str, str]]:
-    if not OSS_CSV_PATH.exists():
+def _load_fallback_csv_rows() -> list[dict[str, str]]:
+    """Load all obligations_*.csv corpus files when DB obligations table is empty."""
+    if not DATA_DIR.exists():
         return []
-    with open(OSS_CSV_PATH, encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+    rows: list[dict[str, str]] = []
+    for csv_path in sorted(DATA_DIR.glob("obligations_*.csv")):
+        with open(csv_path, encoding="utf-8", newline="") as f:
+            rows.extend(csv.DictReader(f))
+    return rows
 
 
 def _scope_matches(kbli_scope: str, kbli_code: str) -> bool:
@@ -543,7 +547,7 @@ def generate_checklist(
                 }
             )
     else:
-        for r in _load_fallback_oss_rows():
+        for r in _load_fallback_csv_rows():
             raw_rows.append(r)
 
     ingested_tracks = {str(r.get("track") or "").strip().upper() for r in raw_rows}

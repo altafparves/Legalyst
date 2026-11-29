@@ -127,9 +127,9 @@ def test_checklist_and_documents_fallback_to_saved_business_profile():
     assert chk_body["business_scale"] == "mikro"
     assert len(chk_body["obligations"]) > 0
     assert chk_body["tracks"]["OSS"]["track_status"] == "ready"
-    assert chk_body["tracks"]["PIRT"]["track_status"] == "coming_soon"
-    assert chk_body["tracks"]["HALAL"]["track_status"] == "coming_soon"
-    assert chk_body["tracks"]["SPT"]["track_status"] == "coming_soon"
+    assert chk_body["tracks"]["PIRT"]["track_status"] == "ready"
+    assert chk_body["tracks"]["HALAL"]["track_status"] == "ready"
+    assert chk_body["tracks"]["SPT"]["track_status"] == "ready"
 
     # Call /api/v1/documents/generate with no body -> uses saved profile (#77, #69)
     doc_res = client.post("/api/v1/documents/generate", headers=headers)
