@@ -16,7 +16,6 @@ import csv
 import hashlib
 import json
 import logging
-import math
 import os
 import time
 from pathlib import Path
@@ -38,6 +37,7 @@ from app.schemas import (
     RiskTier,
     TrackChecklistGroup,
 )
+from app.services.embeddings import embed_query
 from app.services.kbli import get_kbli_entry
 
 logger = logging.getLogger(__name__)
@@ -115,47 +115,6 @@ def _needs_manual_verification(notes: str | None, requirement_text: str) -> bool
 # ---------------------------------------------------------------------------
 
 
-def _embed_query_gemini(text: str) -> list[float] | None:
-    """Embed a query via Google AI Studio gemini-embedding-001 (1536-d, L2-normalized)."""
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        return None
-
-    model = os.environ.get("GEMINI_EMBED_MODEL", "gemini-embedding-001").strip() or (
-        "gemini-embedding-001"
-    )
-    dim = int(os.environ.get("GEMINI_EMBED_DIM", "1536"))
-
-    try:
-        from google import genai
-        from google.genai import types
-
-        client = genai.Client(api_key=api_key)
-        for attempt in range(2):
-            try:
-                res = client.models.embed_content(
-                    model=model,
-                    contents=[text],
-                    config=types.EmbedContentConfig(
-                        task_type="RETRIEVAL_QUERY",
-                        output_dimensionality=dim,
-                    ),
-                )
-                vec = list(res.embeddings[0].values)
-                norm = math.sqrt(sum(x * x for x in vec)) or 1.0
-                return [x / norm for x in vec]
-            except Exception as exc:
-                msg = str(exc)
-                if ("429" in msg or "RESOURCE_EXHAUSTED" in msg) and attempt == 0:
-                    time.sleep(1.0)
-                    continue
-                raise
-    except Exception as exc:
-        logger.warning("Gemini query embedding failed; skipping vector retrieval: %s", exc)
-        return None
-    return None
-
-
 def _retrieve_regulation_chunks(
     db: Session,
     query_text: str,
@@ -169,7 +128,7 @@ def _retrieve_regulation_chunks(
     except Exception:
         return []
 
-    qvec = _embed_query_gemini(query_text)
+    qvec = embed_query(query_text)
     if qvec is None:
         return []
 
@@ -198,7 +157,9 @@ def _retrieve_regulation_chunks(
             for row in rows
         ]
     except Exception as exc:
-        logger.warning("pgvector chunk retrieval failed; continuing with rule engine rows: %s", exc)
+        logger.warning(
+            "pgvector chunk retrieval failed; continuing with rule engine rows: %s", exc
+        )
         return []
 
 
@@ -290,23 +251,26 @@ def _call_openrouter_json(
     return choices[0].get("message", {}).get("content")
 
 
-def _generate_grounded_json(system_prompt: str, user_prompt: str) -> dict[str, Any] | None:
+def _generate_grounded_json(
+    system_prompt: str, user_prompt: str
+) -> dict[str, Any] | None:
     """Call configured LLM provider with automatic fallback chain and latency cap."""
     provider = os.environ.get("LLM_PROVIDER", "gemini").strip().lower() or "gemini"
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    gemini_primary = os.environ.get("GEMINI_CHAT_MODEL", "gemini-2.5-flash").strip() or (
-        "gemini-2.5-flash"
-    )
-    gemini_fallback = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-2.5-flash-lite").strip() or (
-        "gemini-2.5-flash-lite"
-    )
+    gemini_primary = os.environ.get(
+        "GEMINI_CHAT_MODEL", "gemini-2.5-flash"
+    ).strip() or ("gemini-2.5-flash")
+    gemini_fallback = os.environ.get(
+        "GEMINI_FALLBACK_MODEL", "gemini-2.5-flash-lite"
+    ).strip() or ("gemini-2.5-flash-lite")
     openrouter_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
-    openrouter_base = os.environ.get(
-        "OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"
-    ).strip() or "https://openrouter.ai/api/v1"
-    openrouter_model = os.environ.get("OPENROUTER_MODEL", "google/gemini-2.5-flash").strip() or (
-        "google/gemini-2.5-flash"
+    openrouter_base = (
+        os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").strip()
+        or "https://openrouter.ai/api/v1"
     )
+    openrouter_model = os.environ.get(
+        "OPENROUTER_MODEL", "google/gemini-2.5-flash"
+    ).strip() or ("google/gemini-2.5-flash")
     total_timeout = float(os.environ.get("LLM_TIMEOUT_SECONDS", "8.0"))
 
     if provider == "openrouter":
@@ -395,7 +359,9 @@ def _apply_synthesized_map(
                 item.model_copy(
                     update={
                         "title": new_title[:90] if new_title else item.title,
-                        "requirement_text": new_req if new_req else item.requirement_text,
+                        "requirement_text": new_req
+                        if new_req
+                        else item.requirement_text,
                     }
                 )
             )
@@ -601,7 +567,9 @@ def generate_checklist(
         f"KBLI {kbli_code} {kbli_title} skala {business_scale} risiko {risk_tier}. "
         f"{description or ''}"
     ).strip()
-    retrieved_chunks = _retrieve_regulation_chunks(db=db, query_text=query_text, limit=5)
+    retrieved_chunks = _retrieve_regulation_chunks(
+        db=db, query_text=query_text, limit=5
+    )
 
     # FR 6: Batched grounded Indonesian synthesis with TTL cache + deterministic fallback
     synthesized_items = _synthesize_checklist_items(
@@ -628,43 +596,103 @@ def generate_checklist(
     )
 
 
-def answer_compliance_question(
-    db: Session,
-    question: str,
-    kbli_code: str | None = None,
+def _build_deterministic_chat_fallback(
+    *, checklist: ChecklistResponse
 ) -> ChatAskResponse:
-    """Grounded RAG Q&A service signature for Calvin (#83, #63 Phase 5)."""
-    target_kbli = kbli_code or "10794"
-    checklist = generate_checklist(db=db, kbli_code=target_kbli)
     top_items = checklist.obligations[:3]
-
     citations = [
         ChatCitation(
-            obligation_id=item.obligation_id,
-            source_article=item.source_article,
-            source_url=item.source_url,
+            obligation_id=i.obligation_id,
+            source_article=i.source_article,
+            source_url=i.source_url,
         )
-        for item in top_items
+        for i in top_items
     ]
-
     if top_items:
-        bullet_lines = [
-            f"- [{item.obligation_id}] {item.requirement_text} (Dasar hukum: {item.source_article})"
-            for item in top_items
+        bullets = [
+            f"- [{i.obligation_id}] {i.requirement_text} (Dasar hukum: {i.source_article})"
+            for i in top_items
         ]
         answer = (
-            f"Berdasarkan korpus regulasi untuk KBLI {checklist.kbli_code} "
-            f"({checklist.kbli_title}, risiko {checklist.risk_tier}):\n"
-            + "\n".join(bullet_lines)
+            f"Berdasarkan korpus regulasi untuk KBLI {checklist.kbli_code} ({checklist.kbli_title}, risiko {checklist.risk_tier}):\n"
+            + "\n".join(bullets)
         )
     else:
-        answer = (
-            "Belum ditemukan klausa regulasi spesifik di korpus yang ter-ingest untuk pertanyaan ini. "
-            "Silakan periksa kembali kode KBLI atau portal resmi OSS-RBA."
-        )
-
+        answer = "Belum ditemukan klausa regulasi spesifik di korpus yang ter-ingest untuk pertanyaan ini. Silakan periksa kembali kode KBLI atau portal resmi OSS-RBA."
     return ChatAskResponse(
-        answer=answer,
-        citations=citations,
-        disclaimer=LEGAL_DISCLAIMER_ID,
+        answer=answer, citations=citations, disclaimer=LEGAL_DISCLAIMER_ID
     )
+
+
+def answer_compliance_question(
+    db: Session, question: str, kbli_code: str | None = None
+) -> ChatAskResponse:
+    target_kbli = kbli_code or "10794"
+    checklist = generate_checklist(db=db, kbli_code=target_kbli)
+    rq = (
+        f"KBLI {checklist.kbli_code} ({checklist.kbli_title}): {question}"
+        if kbli_code
+        else question
+    )
+    chunks = _retrieve_regulation_chunks(db=db, query_text=rq, limit=5)
+    pool: dict[str, dict[str, str]] = {}
+    for c in chunks:
+        oid = c["obligation_id"]
+        if oid and oid not in pool:
+            pool[oid] = {
+                "obligation_id": oid,
+                "content": c["content"],
+                "source_article": c["source_article"],
+                "source_url": c["source_url"],
+            }
+    for item in checklist.obligations:
+        if item.obligation_id not in pool:
+            note_val = item.notes or "-"
+            pool[item.obligation_id] = {
+                "obligation_id": item.obligation_id,
+                "content": f"[{item.track}] {item.requirement_text} (Instansi: {item.issuing_agency}; Catatan: {note_val})",
+                "source_article": item.source_article,
+                "source_url": item.source_url,
+            }
+    if not pool:
+        return _build_deterministic_chat_fallback(checklist=checklist)
+    sys_p = 'Anda adalah asisten kepatuhan regulasi UMKM Indonesia (Legalyst). Jawab pertanyaan pengguna HANYA berdasarkan potongan regulasi resmi yang diberikan.\nATURAN KETAT:\n1. Gunakan bahasa Indonesia yang jelas, ringkas, dan praktis untuk pemilik UMKM.\n2. Setiap klaim hukum WAJIB merujuk pada obligation_id dan source_article dari konteks.\n3. DILARANG mengarang pasal, nomor peraturan, tautan, atau kewajiban di luar konteks.\n4. Jika informasi yang ditanyakan tidak tersedia dalam potongan regulasi yang diberikan, nyatakan secara eksplisit bahwa regulasi tersebut belum tersedia di korpus saat ini.\n5. Balas HANYA dengan JSON valid berbentuk: {"answer": "jawaban lengkap dalam Bahasa Indonesia...", "cited_obligation_ids": ["OSS-001", ...]}.'
+    ctx = list(pool.values())[:6]
+    usr_p = {
+        "question": question,
+        "kbli_context": {
+            "kbli_code": checklist.kbli_code,
+            "kbli_title": checklist.kbli_title,
+            "risk_tier": checklist.risk_tier,
+        }
+        if kbli_code
+        else None,
+        "retrieved_regulations": ctx,
+    }
+    parsed = _generate_grounded_json(
+        system_prompt=sys_p, user_prompt=json.dumps(usr_p, ensure_ascii=False)
+    )
+    if not parsed or not str(parsed.get("answer") or "").strip():
+        return _build_deterministic_chat_fallback(checklist=checklist)
+    ans = str(parsed["answer"]).strip()
+    if kbli_code and kbli_code not in ans:
+        ans = f"Untuk KBLI {kbli_code} ({checklist.kbli_title}): {ans}"
+    raw_ids = parsed.get("cited_obligation_ids")
+    cids: list[str] = []
+    if isinstance(raw_ids, list):
+        for cid in raw_ids:
+            s = str(cid).strip()
+            if s in pool and s not in cids:
+                cids.append(s)
+    if not cids:
+        cids = [c["obligation_id"] for c in ctx[:3]]
+    cits = [
+        ChatCitation(
+            obligation_id=o,
+            source_article=pool[o]["source_article"],
+            source_url=pool[o]["source_url"],
+        )
+        for o in cids
+        if pool[o]["source_article"] and pool[o]["source_url"]
+    ]
+    return ChatAskResponse(answer=ans, citations=cits, disclaimer=LEGAL_DISCLAIMER_ID)

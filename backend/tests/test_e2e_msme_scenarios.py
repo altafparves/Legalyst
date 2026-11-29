@@ -305,7 +305,7 @@ def test_rate_limit_429_and_timeout_hardening_across_all_ai_endpoints(
         raise RuntimeError("429 RESOURCE_EXHAUSTED: Quota exceeded for quota metric")
 
     # 1. Profiler match when Gemini embedding fails/429s -> falls back to lexical matcher (HTTP 200)
-    monkeypatch.setattr(profiler, "_embed_query_gemini", lambda desc: None)
+    monkeypatch.setattr(profiler, "embed_query", lambda desc: None)
     prof_res = client.post(
         "/api/v1/profiler/match",
         json={"description": "Usaha katering nasi kotak rumahan untuk acara kantor dan arisan."},
