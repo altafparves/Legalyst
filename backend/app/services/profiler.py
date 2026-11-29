@@ -7,12 +7,11 @@ and Frontend Screen 1 (`/onboarding`, #67).
 from __future__ import annotations
 
 from functools import lru_cache
-import math
-import os
 import re
 from pathlib import Path
 
 from app.schemas import KbliCandidate
+from app.services.embeddings import embed_query
 from app.services.kbli import KbliEntry, load_kbli_catalog
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -52,33 +51,6 @@ def _load_cached_vectors():
     return np.load(VECTORS_PATH)
 
 
-def _embed_query_gemini(description: str) -> list[float] | None:
-    """Embed a single query with gemini-embedding-001 (1536-d, L2-normalized)."""
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        return None
-    try:
-        from google import genai
-        from google.genai import types
-
-        client = genai.Client(api_key=api_key)
-        model = os.environ.get("GEMINI_EMBED_MODEL", "gemini-embedding-001")
-        dim = int(os.environ.get("GEMINI_EMBED_DIM", "1536"))
-        res = client.models.embed_content(
-            model=model,
-            contents=[description],
-            config=types.EmbedContentConfig(
-                task_type="RETRIEVAL_QUERY",
-                output_dimensionality=dim,
-            ),
-        )
-        vec = list(res.embeddings[0].values)
-        norm = math.sqrt(sum(x * x for x in vec)) or 1.0
-        return [x / norm for x in vec]
-    except Exception:
-        return None
-
-
 def _lexical_fallback(description: str, entries: list[KbliEntry]) -> list[KbliCandidate]:
     """Deterministic lexical fallback when GEMINI_API_KEY is not configured (e.g., CI)."""
     raw_tokens = set(re.findall(r"\w+", description.lower()))
@@ -112,7 +84,7 @@ def match_kbli(description: str) -> list[KbliCandidate]:
     entries = list(catalog.values())
 
     if VECTORS_PATH.exists():
-        query_vec = _embed_query_gemini(description)
+        query_vec = embed_query(description)
         if query_vec is not None:
             try:
                 import numpy as np
