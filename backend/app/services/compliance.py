@@ -509,11 +509,16 @@ def generate_checklist(
     kbli_code: str,
     business_scale: BusinessScale = "mikro",
     description: str | None = None,
+    risk_tier_override: RiskTier | None = None,
 ) -> ChecklistResponse:
     """Rule engine filtering + pgvector retrieval + grounded LLM synthesis (FR 4 – FR 8, #68)."""
     kbli_entry = get_kbli_entry(kbli_code)
     kbli_title = kbli_entry.judul if kbli_entry else f"KBLI {kbli_code}"
-    risk_tier: RiskTier = kbli_entry.default_risk_tier if kbli_entry else "rendah"
+    risk_tier: RiskTier = (
+        risk_tier_override
+        if risk_tier_override is not None
+        else (kbli_entry.default_risk_tier if kbli_entry else "rendah")
+    )
 
     try:
         db_rows = db.query(Obligation).all()
