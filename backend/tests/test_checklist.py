@@ -63,11 +63,15 @@ def test_checklist_rule_engine_filters_kbli_scale_and_risk_tier():
     assert "OSS-012" not in ids_mikro  # Kecil LKPM only
     assert "OSS-004" not in ids_mikro  # Menengah rendah only
 
-    # Day 8 cutoff rule
+    # All 4 tracks are now compiled (#13, #14, #15)
     assert body["tracks"]["OSS"]["track_status"] == "ready"
-    assert body["tracks"]["PIRT"]["track_status"] == "coming_soon"
-    assert body["tracks"]["HALAL"]["track_status"] == "coming_soon"
-    assert body["tracks"]["SPT"]["track_status"] == "coming_soon"
+    assert body["tracks"]["PIRT"]["track_status"] == "ready"
+    assert body["tracks"]["HALAL"]["track_status"] == "ready"
+    assert body["tracks"]["SPT"]["track_status"] == "ready"
+    assert "PIRT-001" in ids_mikro
+    assert "HALAL-001" in ids_mikro
+    assert "SPT-001" in ids_mikro
+    assert "SPT-007" in ids_mikro
 
     # 56101 (Restoran/Warung Makan) defaults to 'menengah rendah' -> should NOT mix in 'menengah tinggi' OSS-006
     res_resto = client.post(
@@ -80,6 +84,40 @@ def test_checklist_rule_engine_filters_kbli_scale_and_risk_tier():
     assert "OSS-012" in resto_ids  # Kecil LKPM
     assert "OSS-013" not in resto_ids  # Mikro exemption
     assert "OSS-006" not in resto_ids  # Menengah tinggi excluded
+    assert "PIRT-008" in resto_ids  # Ready-to-eat exemption notice
+    assert "PIRT-001" not in resto_ids  # Restaurant does not need SPP-IRT
+
+
+def test_checklist_un_ingested_tracks_return_coming_soon():
+    """Day 8 cutoff rule: when DB only has OSS rows, un-ingested tracks return coming_soon."""
+    from tests.test_auth import TestingSessionLocal
+
+    with TestingSessionLocal() as db:
+        db.add(
+            Obligation(
+                obligation_id="OSS-ONLY-001",
+                track="OSS",
+                kbli_scope="10794",
+                business_scale="mikro,kecil",
+                risk_tier="rendah",
+                requirement_text="Wajib memiliki NIB melalui Sistem OSS.",
+                issuing_agency="BKPM",
+                source_url="https://peraturan.bpk.go.id/Details/161835/pp-no-5-tahun-2021",
+                source_article="PP No. 5 Tahun 2021 Pasal 12",
+            )
+        )
+        db.commit()
+
+    res = client.post(
+        "/api/v1/compliance/checklist",
+        json={"kbli": "10794", "business_scale": "mikro"},
+    )
+    assert res.status_code == 200
+    tracks = res.json()["tracks"]
+    assert tracks["OSS"]["track_status"] == "ready"
+    assert tracks["PIRT"]["track_status"] == "coming_soon"
+    assert tracks["HALAL"]["track_status"] == "coming_soon"
+    assert tracks["SPT"]["track_status"] == "coming_soon"
 
 
 def test_checklist_citations_and_manual_verification_flags():
@@ -95,7 +133,7 @@ def test_checklist_citations_and_manual_verification_flags():
 
     for item in body["obligations"]:
         assert item["obligation_id"]
-        assert item["track"] == "OSS"
+        assert item["track"] in ("OSS", "PIRT", "HALAL", "SPT")
         assert item["title"]
         assert item["requirement_text"]
         assert item["issuing_agency"]

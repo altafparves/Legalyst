@@ -60,8 +60,20 @@ MSME_SCENARIOS: list[dict[str, Any]] = [
         "kbli_code": "47112",
         "business_scale": "mikro",
         "expected_risk_tier": "rendah",
-        "expected_obligation_ids": {"OSS-001", "OSS-002", "OSS-003", "OSS-010", "OSS-013", "OSS-019"},
-        "excluded_obligation_ids": {"OSS-004", "OSS-006", "OSS-008", "OSS-012"},
+        "expected_obligation_ids": {
+            "OSS-001",
+            "OSS-002",
+            "OSS-003",
+            "OSS-010",
+            "OSS-013",
+            "OSS-019",
+            "PIRT-010",
+            "HALAL-007",
+            "SPT-001",
+            "SPT-002",
+            "SPT-007",
+        },
+        "excluded_obligation_ids": {"OSS-004", "OSS-006", "OSS-008", "OSS-012", "PIRT-001"},
         "question": "Apa saja syarat NIB untuk warung kelontong sembako skala mikro?",
     },
     {
@@ -72,8 +84,22 @@ MSME_SCENARIOS: list[dict[str, Any]] = [
         "kbli_code": "10794",
         "business_scale": "mikro",
         "expected_risk_tier": "rendah",
-        "expected_obligation_ids": {"OSS-001", "OSS-002", "OSS-003", "OSS-010", "OSS-013", "OSS-022", "OSS-023"},
-        "excluded_obligation_ids": {"OSS-004", "OSS-006", "OSS-008", "OSS-012"},
+        "expected_obligation_ids": {
+            "OSS-001",
+            "OSS-002",
+            "OSS-003",
+            "OSS-010",
+            "OSS-013",
+            "OSS-022",
+            "OSS-023",
+            "PIRT-001",
+            "PIRT-004",
+            "HALAL-001",
+            "HALAL-002",
+            "SPT-002",
+            "SPT-007",
+        },
+        "excluded_obligation_ids": {"OSS-004", "OSS-006", "OSS-008", "OSS-012", "PIRT-009"},
         "question": "Bagaimana kewajiban CPPOB dan SIINas untuk usaha keripik pisang skala mikro?",
     },
     {
@@ -84,8 +110,20 @@ MSME_SCENARIOS: list[dict[str, Any]] = [
         "kbli_code": "56101",
         "business_scale": "kecil",
         "expected_risk_tier": "menengah rendah",
-        "expected_obligation_ids": {"OSS-004", "OSS-005", "OSS-010", "OSS-012", "OSS-014", "OSS-016", "OSS-018"},
-        "excluded_obligation_ids": {"OSS-001", "OSS-006", "OSS-008", "OSS-013"},
+        "expected_obligation_ids": {
+            "OSS-004",
+            "OSS-005",
+            "OSS-010",
+            "OSS-012",
+            "OSS-014",
+            "OSS-016",
+            "OSS-018",
+            "PIRT-008",
+            "HALAL-001",
+            "SPT-001",
+            "SPT-007",
+        },
+        "excluded_obligation_ids": {"OSS-001", "OSS-006", "OSS-008", "OSS-013", "PIRT-001"},
         "question": "Apakah rumah makan skala kecil wajib mengurus SLHS dan lapor LKPM?",
     },
     {
@@ -96,8 +134,18 @@ MSME_SCENARIOS: list[dict[str, Any]] = [
         "kbli_code": "11052",
         "business_scale": "kecil",
         "expected_risk_tier": "menengah tinggi",
-        "expected_obligation_ids": {"OSS-006", "OSS-007", "OSS-010", "OSS-012", "OSS-025", "OSS-027"},
-        "excluded_obligation_ids": {"OSS-001", "OSS-004", "OSS-008", "OSS-013"},
+        "expected_obligation_ids": {
+            "OSS-006",
+            "OSS-007",
+            "OSS-010",
+            "OSS-012",
+            "OSS-025",
+            "OSS-027",
+            "PIRT-009",
+            "HALAL-001",
+            "SPT-001",
+        },
+        "excluded_obligation_ids": {"OSS-001", "OSS-004", "OSS-008", "OSS-013", "PIRT-001"},
         "question": "Apa syarat verifikasi Sertifikat Standar dan SLHS untuk Depot Air Minum Isi Ulang?",
     },
     {
@@ -108,8 +156,17 @@ MSME_SCENARIOS: list[dict[str, Any]] = [
         "kbli_code": "10791",
         "business_scale": "kecil",
         "expected_risk_tier": "tinggi",
-        "expected_obligation_ids": {"OSS-008", "OSS-009", "OSS-010", "OSS-012", "OSS-026"},
-        "excluded_obligation_ids": {"OSS-001", "OSS-004", "OSS-006", "OSS-013"},
+        "expected_obligation_ids": {
+            "OSS-008",
+            "OSS-009",
+            "OSS-010",
+            "OSS-012",
+            "OSS-026",
+            "PIRT-009",
+            "HALAL-004",
+            "SPT-001",
+        },
+        "excluded_obligation_ids": {"OSS-001", "OSS-004", "OSS-006", "OSS-013", "PIRT-001"},
         "question": "Mengapa industri makanan bayi berisiko tinggi dan apa syarat Izin komersialnya?",
     },
 ]
@@ -192,12 +249,16 @@ def test_e2e_user_journey_across_five_msme_scenarios(scenario: dict[str, Any]):
         assert item["source_url"].startswith("https://")
         assert isinstance(item["needs_manual_verification"], bool)
 
-    # Verify Day 8 cutoff flags on tracks
-    assert chk_body["tracks"]["OSS"]["track_status"] == "ready"
-    assert len(chk_body["tracks"]["OSS"]["items"]) == len(obligations)
-    for pending_track in ("PIRT", "HALAL", "SPT"):
-        assert chk_body["tracks"][pending_track]["track_status"] == "coming_soon"
-        assert chk_body["tracks"][pending_track]["items"] == []
+    # Verify all 4 compiled tracks are ready and grouped items sum up to flat obligations list
+    total_grouped = 0
+    for track_name in ("OSS", "PIRT", "HALAL", "SPT"):
+        assert chk_body["tracks"][track_name]["track_status"] == "ready"
+        total_grouped += len(chk_body["tracks"][track_name]["items"])
+    assert total_grouped == len(obligations)
+    assert len(chk_body["tracks"]["OSS"]["items"]) > 0
+    assert len(chk_body["tracks"]["PIRT"]["items"]) > 0
+    assert len(chk_body["tracks"]["HALAL"]["items"]) > 0
+    assert len(chk_body["tracks"]["SPT"]["items"]) > 0
 
     # 5. Screen 2: Grounded Compliance Chat Q&A (uses saved profile's KBLI when kbli_code omitted)
     chat_res = client.post(

@@ -1,8 +1,8 @@
-"""Ingest data/obligations_oss.csv into `obligations` and `regulation_chunks`.
+"""Ingest data/obligations_*.csv into `obligations` and `regulation_chunks`.
 
 Run from the backend folder:
-    cd G:\\Legalyst\\backend
-    python scripts\\ingest_regulations.py
+    cd backend
+    python scripts/ingest_regulations.py
 
 Safe to re-run: obligations are upserted by obligation_id, and chunks are
 deleted and re-inserted per obligation.
@@ -38,7 +38,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from app.models import Base, Obligation, RegulationChunk  # noqa: E402
 
-CSV_PATH = REPO_ROOT / "data" / "obligations_oss.csv"
+DATA_DIR = REPO_ROOT / "data"
 
 
 def get_engine():
@@ -106,10 +106,22 @@ def build_chunk_text(row):
     return "\n".join(parts)
 
 
+def load_all_obligation_rows() -> list[dict[str, str]]:
+    """Read and combine all data/obligations_*.csv files in deterministic order."""
+    rows: list[dict[str, str]] = []
+    for csv_path in sorted(DATA_DIR.glob("obligations_*.csv")):
+        with open(csv_path, encoding="utf-8", newline="") as f:
+            file_rows = list(csv.DictReader(f))
+        print(f"Read {len(file_rows)} rows from {csv_path.name}")
+        rows.extend(file_rows)
+    return rows
+
+
 def main():
-    with open(CSV_PATH, encoding="utf-8", newline="") as f:
-        rows = list(csv.DictReader(f))
-    print(f"Read {len(rows)} rows from {CSV_PATH.name}")
+    rows = load_all_obligation_rows()
+    if not rows:
+        sys.exit(f"No obligations_*.csv rows found in {DATA_DIR}")
+    print(f"Total rows to ingest: {len(rows)}")
 
     engine = get_engine()
     with engine.begin() as conn:
