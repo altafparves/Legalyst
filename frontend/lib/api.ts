@@ -101,7 +101,11 @@ export function classifyApiError(error: unknown): ApiErrorKind {
 /** Technical one-liner for a "Detail teknis" section, e.g. "HTTP 500: detail" or "Jaringan: Failed to fetch". */
 export function apiErrorDetail(error: unknown): string {
   if (error instanceof ApiError) return error.message.replace(/^API request failed with status /, "HTTP ");
-  if (error instanceof Error) return `${classifyApiError(error) === "timeout" ? "Waktu habis" : "Jaringan"}: ${error.message}`;
+  if (error instanceof Error) {
+    const kind = classifyApiError(error);
+    const label = kind === "timeout" ? "Waktu habis" : kind === "network" ? "Jaringan" : "Kesalahan";
+    return `${label}: ${error.message}`;
+  }
   return "Kesalahan tidak dikenal";
 }
 

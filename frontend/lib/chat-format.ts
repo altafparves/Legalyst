@@ -2,13 +2,14 @@ import type { ChatCitation } from "@/lib/chat";
 
 export type AnswerBlock = { type: "p"; text: string } | { type: "ul"; items: string[] };
 
-const BULLET = /^\s*(?:[-*•]|\d+[.)])\s+(.*)$/;
+const BULLET = /^\s*(?:[-*•]|\d{1,2}[.)])\s+(.*)$/;
 
 function clean(line: string): string {
   return line
     .replace(/^\s*#{1,6}\s+/, "")
     .replace(/(\*\*|__)(.*?)\1/g, "$2")
     .replace(/`([^`]*)`/g, "$1")
+    .replace(/(?<![*\w])\*(?!\s)([^*]+?)\*(?![*\w])/g, "$1")
     .trim();
 }
 
@@ -20,6 +21,7 @@ export function formatAnswer(raw: string): AnswerBlock[] {
     const bullet = line.match(BULLET);
     if (bullet) {
       const item = clean(bullet[1]);
+      if (!item) continue;
       const last = blocks[blocks.length - 1];
       if (last?.type === "ul") last.items.push(item);
       else blocks.push({ type: "ul", items: [item] });

@@ -297,7 +297,7 @@ export function DocumentsView() {
             </Button>
             {zipState === "error" && (
               <p role="alert" className="text-body-2 text-text-danger">
-                Gagal menyiapkan ZIP. Periksa koneksi lalu coba lagi.
+                Gagal menyiapkan ZIP. Coba lagi sebentar lagi.
               </p>
             )}
           </div>

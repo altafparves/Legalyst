@@ -109,6 +109,20 @@ test.describe("beranda", () => {
     const clamp = await item.locator("p").last().evaluate((el) => getComputedStyle(el).webkitLineClamp);
     expect(clamp).toBe("1");
   });
+
+  test("progress fill follows done items and Berikutnya lists NIB/OSS first", async ({ page }) => {
+    await seed(page);
+    await page.addInitScript(() => localStorage.setItem("legalyst_checklist_done:56101", JSON.stringify(["OSS-001", "OSS-002"])));
+    await page.goto("/");
+    const bar = page.getByRole("progressbar", { name: "Kemajuan kewajiban" });
+    await expect(bar).toHaveAttribute("aria-valuenow", "29");
+    await expect(bar).toHaveAttribute("aria-valuetext", /29 persen/);
+    const ratio = await bar.evaluate((el) => (el.firstElementChild as HTMLElement).getBoundingClientRect().width / el.getBoundingClientRect().width);
+    expect(ratio).toBeGreaterThan(0.25);
+    expect(ratio).toBeLessThan(0.35);
+    const first = page.locator("main section", { has: page.getByRole("heading", { name: "Berikutnya" }) }).locator("li").first();
+    await expect(first).toContainText("Kewajiban uji 5"); // OSS track ahead of HALAL/SPT
+  });
 });
 
 test("beranda keeps quick actions reachable when the checklist fails", async ({ page }) => {

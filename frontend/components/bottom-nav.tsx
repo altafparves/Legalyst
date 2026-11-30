@@ -18,7 +18,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Menu utama"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-[430px] border-t border-border-subtle bg-bg-surface pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-[430px] sm:border-x border-t border-border-subtle bg-bg-surface pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="flex h-16 items-stretch">
         {tabs.map((tab) => {

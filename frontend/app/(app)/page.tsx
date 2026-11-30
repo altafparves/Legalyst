@@ -65,6 +65,7 @@ export default function Home() {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={percent}
+              aria-valuetext={`${percent} persen kewajiban selesai`}
               className="h-2 overflow-hidden rounded-pill bg-bg-sunken"
             >
               <div className="h-full rounded-pill bg-bg-brand" style={{ width: `${percent}%` }} />
@@ -103,7 +104,7 @@ export default function Home() {
                 className="space-y-sm rounded-lg border border-border-subtle bg-bg-surface p-lg"
               >
                 <Chip tone="neutral">{TRACK_TAG[o.track]}</Chip>
-                <p className="text-body-1-semibold">{o.title}</p>
+                <p className="break-words text-body-1-semibold">{o.title}</p>
                 <p className="line-clamp-1 text-body-2 text-text-secondary">{o.requirement_text}</p>
               </li>
             ))}

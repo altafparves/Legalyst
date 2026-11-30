@@ -41,3 +41,10 @@ describe("REQUEST_TIMEOUT_MS", () => {
     expect(REQUEST_TIMEOUT_MS).toBeGreaterThanOrEqual(90_000);
   });
 });
+
+describe("apiErrorDetail labels", () => {
+  it("labels only real network failures as Jaringan", () => {
+    expect(apiErrorDetail(new TypeError("Failed to fetch"))).toBe("Jaringan: Failed to fetch");
+    expect(apiErrorDetail(new Error("boom"))).toBe("Kesalahan: boom");
+  });
+});

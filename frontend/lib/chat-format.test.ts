@@ -45,3 +45,14 @@ describe("groupCitations", () => {
     ).toEqual([{ url: "", articles: ["PP 28/2025", "UU 33/2014"] }]);
   });
 });
+
+it("a year at line start is a paragraph, not a list item", () => {
+  expect(formatAnswer("2025. Tahun berlakunya aturan")).toEqual([{ type: "p", text: "2025. Tahun berlakunya aturan" }]);
+});
+
+it("single-asterisk italics are unwrapped and empty bullets are dropped", () => {
+  expect(formatAnswer("Ini *penting* sekali\n- \n- Halal")).toEqual([
+    { type: "p", text: "Ini penting sekali" },
+    { type: "ul", items: ["Halal"] },
+  ]);
+});
