@@ -12,7 +12,7 @@ Severity: **High** breaks a core feature, **Med** wrong behaviour, **Low** polis
 | B-02 | High | **Fixed** | Default `LLM_TIMEOUT_SECONDS=8` is below Gemini's 10 s minimum deadline, so calls were rejected |
 | B-03 | Med | **Fixed** | Email is case-sensitive: `Rafli.Demo@Example.com` created a second account |
 | B-04 | Med | Open | Code contradicts AGENTS.md: LLM chain is Gemini then OpenRouter; Meta `muse-spark` is never called |
-| B-05 | Med | Open | "Next up" and chat answers do not put NIB / OSS first |
+| B-05 | Med | **Fixed** | "Next up" (Beranda, checklist groups) now lists OSS/NIB first, then PIRT, Halal, SPT; chat context already gives OSS the first slots |
 | B-06 | Low | Open | Profiler gives confident-looking codes for nonsense or English input |
 | B-07 | Low | Open | Owner name is never collected; scale cannot be set to "kecil" |
 | B-08 | Low | **Fixed** (Batch 3 PR) | Legal sheet label reads "KUTIPAN · CONTOH" (quote, example); now "Ringkasan kewajiban" |
@@ -21,6 +21,7 @@ Severity: **High** breaks a core feature, **Med** wrong behaviour, **Low** polis
 | B-11 | Info | Open | Docker Desktop would not start, so Postgres + pgvector was not exercised |
 | B-12 | High | **Fixed** (Batch 1, #145) | KBLI search for "rumah makan" ranked 46491/47xxx above 56101; no aliases |
 | B-13 | High | Open, **not reproduced** | Documents screen failed on the tester's local run ("Dokumen gagal dibuat") |
+| B-15 | High | **Fixed** (needs user review) | Citations pointed at revoked rules (PP 5/2021, Perban BKPM 3/4/5 2021); LKPM deadline was 10 Jul/Jan, Permen 5/2025 says 15. Remapped to PP 28/2025 and Permen 5/2025, see `docs/superpowers/reviews/2026-12-01-pp28-2025-recheck.md` |
 | B-14 | Med | **Fixed** (Batch 3 PR) | Every API failure said "Periksa koneksi internet"; network, timeout, 4xx and 5xx were not told apart |
 
 ## Details
@@ -68,3 +69,6 @@ Severity: **High** breaks a core feature, **Med** wrong behaviour, **Low** polis
 
 ## Invalidated from the first log
 Journey missing, no endpoints, no route guard, no logout or login-aware nav, and the 375 px nav overflow were all artifacts of testing a stale `main`. They work on `dev`.
+
+### B-13 addendum: probable cause and hardening
+- If the tester ran the branch against a database where migration `4c7d1e8a2b34` (adds `obligations.title`) was not applied, `db.query(Obligation)` fails; on Postgres that leaves the transaction aborted. `generate_checklist` now calls `db.rollback()` and falls back to the CSV corpus, so the checklist no longer poisons the session. **Deploy steps: `alembic upgrade head`, then re-run `backend/scripts/ingest_regulations.py`.**
