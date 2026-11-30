@@ -1,5 +1,7 @@
 # Cloud Infrastructure & Architecture Refactor Plan
 
+> **Update 2026-12-01:** production moved to a single Tencent Cloud Lighthouse VPS. See [cloud-architecture.md](cloud-architecture.md) for the current architecture. This page describes the earlier free-tier layout.
+
 Last updated: 2026-11-16  
 Supersedes: Azure assumptions in `#5`, `#10`, `#19`, `#32`, `#34`, `#42`
 

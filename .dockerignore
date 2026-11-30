@@ -1,0 +1,15 @@
+.git
+.github
+.claude
+.playwright-mcp
+**/node_modules
+**/.next
+**/__pycache__
+**/*.pyc
+.env
+**/.env
+**/.env.local
+frontend/e2e
+frontend/e2e-live
+docs
+data/demo
