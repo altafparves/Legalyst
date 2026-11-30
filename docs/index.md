@@ -54,6 +54,36 @@ Mobile-first low-fidelity wireframes for the core screens, covering the primary 
 ![Dokumen wireframe](assets/image2.png)
 ![Pengingat wireframe](assets/image4.png)
 
+## Final Screens (High-Fidelity)
+
+Captured from the production build at 390 px (phone) with persona A from the [demo script](demo-script.md): a home producer of banana and cassava chips.
+
+| Screen 1: Smart Onboarding (`/onboarding`) | Screen 2: Compliance Wizard (`/dashboard`) | Screen 3: Draft Documents (`/documents`) |
+|:-:|:-:|:-:|
+| ![Screen 1: KBLI 2025 Top-3 match](assets/screens/screen1-onboarding.png) | ![Screen 2: compliance checklist with citations](assets/screens/screen2-dashboard.png) | ![Screen 3: generated PDF drafts](assets/screens/screen3-documents.png) |
+
+## KBLI Matching Evaluation
+
+Benchmark: 20 Indonesian MSME descriptions written in everyday language (`data/kbli_eval.csv`), matched against 313 F&B and retail KBLI 2025 codes. Full method and cost analysis in [meta-model-research.md](meta-model-research.md).
+
+| Method | Top-1 | Top-3 |
+|---|---|---|
+| BM25 keyword baseline | 60% (12/20) | 75% (15/20) |
+| Google `gemini-embedding-001` (1536 dims) | 90% (18/20) | **100% (20/20)** |
+| Embedding + Meta `muse-spark-1.3` re-rank | 100% (20/20) | 100% (20/20) |
+
+The target was at least 80% Top-3; embeddings alone reach 100%.
+
+## Usability Testing
+
+Moderated sessions with at least three F&B and retail MSME owners on their own phones, covering the three core tasks (find KBLI, read the checklist, download documents). The test script, results and findings triage are in [usability-testing.md](usability-testing.md).
+
+**Summary of findings:** _to be added after the sessions (#72)._
+
+## Demo
+
+A repeatable five-minute live demo with three pre-tested personas and fallback steps is in [demo-script.md](demo-script.md).
+
 ## Product Goals
 
 - Help Indonesian F&B and retail MSMEs (micro and small businesses) correctly identify which government licenses, certifications, and tax obligations apply to their specific business, without needing prior legal or regulatory knowledge.
