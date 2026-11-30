@@ -17,11 +17,14 @@ import { useBusinessProfile } from "@/components/business-profile-provider";
 import { CitationBadge } from "@/components/citation-badge";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useChecklistProgress } from "@/lib/checklist-progress";
 import {
   KBLI_VERSION,
   fetchChecklist,
   isKbliInCorpus,
   type Obligation,
+  type ObligationTrack,
+  type TrackStatus,
 } from "@/lib/compliance";
 import { cn } from "@/lib/utils";
 
@@ -38,18 +41,21 @@ export function ComplianceChecklist() {
   const { profile, hydrated } = useBusinessProfile();
   const [status, setStatus] = useState<Status>("loading");
   const [obligations, setObligations] = useState<Obligation[]>([]);
-  const [done, setDone] = useState<Set<string>>(new Set());
+  const [trackStatus, setTrackStatus] = useState<Partial<Record<ObligationTrack, TrackStatus>>>({});
 
   const kode = profile?.kbli.code;
+  const description = profile?.description;
+  const { done, toggle } = useChecklistProgress(kode);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!kode) return;
     let cancelled = false;
-    fetchChecklist(kode).then(
+    fetchChecklist(kode, "mikro", description).then(
       (result) => {
         if (cancelled) return;
-        setObligations(result);
+        setObligations(result.obligations);
+        setTrackStatus(result.trackStatus);
         setStatus("done");
       },
       () => {
@@ -59,7 +65,7 @@ export function ComplianceChecklist() {
     return () => {
       cancelled = true;
     };
-  }, [kode, attempt]);
+  }, [kode, description, attempt]);
 
   function retry() {
     setStatus("loading");
@@ -89,15 +95,10 @@ export function ComplianceChecklist() {
 
   const required = obligations.filter((o) => !o.needs_manual_verification).length;
   const toVerify = obligations.length - required;
-
-  function toggle(id: string) {
-    setDone((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
+  const doneCount = obligations.filter((o) => done.has(o.obligation_id)).length;
+  const comingSoonTracks = (Object.entries(trackStatus) as [ObligationTrack, TrackStatus][])
+    .filter(([, s]) => s === "coming_soon")
+    .map(([t]) => TRACK_LABEL[t]);
 
   return (
     <PageShell>
@@ -162,7 +163,7 @@ export function ComplianceChecklist() {
                 Daftar Kewajiban Hukum & Sertifikasi
               </h1>
               <p className="text-xs text-muted-foreground">
-                {done.size} dari {obligations.length} sudah Anda tandai selesai
+                {doneCount} dari {obligations.length} sudah Anda tandai selesai
               </p>
             </div>
             <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-1 text-xs font-bold shrink-0">
@@ -180,6 +181,13 @@ export function ComplianceChecklist() {
               />
             ))}
           </ul>
+
+          {comingSoonTracks.length > 0 && (
+            <p className="rounded-lg border border-border bg-muted/40 px-3.5 py-2.5 text-xs text-muted-foreground">
+              <strong className="font-semibold text-foreground">Segera hadir:</strong>{" "}
+              {comingSoonTracks.join(", ")} sedang disiapkan dan belum termasuk di daftar ini.
+            </p>
+          )}
 
           <div className="pt-2">
             <Link

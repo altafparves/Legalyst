@@ -1,4 +1,7 @@
 import { ApiError, apiFetch } from "@/lib/api";
+import { clearToken, getToken, setToken } from "@/lib/token";
+
+export { clearToken, getToken };
 
 export type AuthMode = "login" | "register";
 
@@ -8,24 +11,6 @@ export type AuthCredentials = {
 };
 
 type TokenResponse = { access_token: string; token_type: string };
-
-const TOKEN_KEY = "legalyst_token";
-
-export function getToken(): string | null {
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function clearToken(): void {
-  try {
-    localStorage.removeItem(TOKEN_KEY);
-  } catch {
-    // storage unavailable (private mode); nothing to clear
-  }
-}
 
 function jsonPost(body: AuthCredentials): RequestInit {
   return {
@@ -40,7 +25,7 @@ async function login(credentials: AuthCredentials): Promise<void> {
     "/auth/login",
     jsonPost(credentials),
   );
-  localStorage.setItem(TOKEN_KEY, access_token);
+  setToken(access_token);
 }
 
 // Registering does not return a token, so sign in right after.

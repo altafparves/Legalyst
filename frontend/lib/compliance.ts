@@ -30,8 +30,26 @@ export type Obligation = {
   notes?: string;
 };
 
+export type TrackStatus = "ready" | "coming_soon";
+
+export type TrackChecklistGroup = {
+  track: ObligationTrack;
+  track_status: TrackStatus;
+  items: Obligation[];
+};
+
 export type ChecklistResponse = {
+  kbli_code?: string;
+  kbli_title?: string;
+  risk_tier?: RiskTier;
   obligations: Obligation[];
+  tracks?: Partial<Record<ObligationTrack, TrackChecklistGroup>>;
+  disclaimer?: string;
+};
+
+export type ChecklistResult = {
+  obligations: Obligation[];
+  trackStatus: Partial<Record<ObligationTrack, TrackStatus>>;
 };
 
 const USE_MOCK = !process.env.NEXT_PUBLIC_API_BASE_URL;
@@ -41,30 +59,53 @@ function wait(ms: number) {
 }
 
 /**
- * POST /api/v1/compliance/checklist
- * Endpoint belum ada di backend; nama mengikuti pola profiler dan bisa diubah.
+ * Mengambil checklist kepatuhan dari POST /api/v1/compliance/checklist.
+ * Bila NEXT_PUBLIC_API_BASE_URL belum disetel, memakai korpus lokal sebagai fallback.
  */
 export async function fetchChecklist(
   kode: string,
   scale: BusinessScale = "mikro",
-): Promise<Obligation[]> {
+  description?: string,
+): Promise<ChecklistResult> {
   if (USE_MOCK) {
     await wait(1500);
-    return checklistFromCorpus(kode, scale);
+    return {
+      obligations: checklistFromCorpus(kode, scale),
+      trackStatus: {
+        OSS: "ready",
+        PIRT: "coming_soon",
+        HALAL: "coming_soon",
+        SPT: "coming_soon",
+      },
+    };
+  }
+  const payload: { kbli: string; business_scale: BusinessScale; description?: string } = {
+    kbli: kode,
+    business_scale: scale,
+  };
+  if (description?.trim()) {
+    payload.description = description.trim();
   }
   const res = await apiFetch<ChecklistResponse>("/api/v1/compliance/checklist", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ kbli: kode, business_scale: scale }),
+    body: JSON.stringify(payload),
   });
-  return res.obligations;
+  const trackStatus: Partial<Record<ObligationTrack, TrackStatus>> = {};
+  if (res.tracks) {
+    for (const [track, group] of Object.entries(res.tracks)) {
+      if (group) {
+        trackStatus[track as ObligationTrack] = group.track_status;
+      }
+    }
+  }
+  return { obligations: res.obligations, trackStatus };
 }
 
 /* ------------------------------------------------------------------ */
-/* Sementara endpoint belum ada, checklist disusun di frontend dari       */
-/* korpus OSS-RBA (#13): data/obligations_oss.csv, disalin ke             */
-/* lib/data/obligations-oss.json lewat `npm run sync:obligations`.        */
-/* Track PIRT, Halal, dan SPT menyusul setelah korpus #14 dan #15 ada.    */
+/* Fallback lokal ketika NEXT_PUBLIC_API_BASE_URL belum disetel:      */
+/* korpus OSS-RBA (#13) dari data/obligations_oss.csv, disalin ke     */
+/* lib/data/obligations-oss.json lewat `npm run sync:obligations`.    */
 /* ------------------------------------------------------------------ */
 
 type CorpusRow = {
