@@ -18,7 +18,7 @@ export function ChatAsk() {
   const [error, setError] = useState("");
   const [result, setResult] = useState<ChatAnswer | null>(null);
   const tooShort = question.trim().length < MIN_QUESTION_LENGTH;
-  const sources = result ? groupCitations(result.citations.filter((c) => c.source_url)) : [];
+  const sources = result ? groupCitations(result.citations) : [];
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -84,9 +84,11 @@ export function ChatAsk() {
                         {a}
                       </p>
                     ))}
-                    <a href={g.url} target="_blank" rel="noreferrer" className="inline-block text-body-2-semibold underline">
-                      Buka sumber resmi<span className="sr-only"> (tab baru)</span>
-                    </a>
+                    {g.url && (
+                      <a href={g.url} target="_blank" rel="noreferrer" className="inline-block text-body-2-semibold underline">
+                        Buka sumber resmi<span className="sr-only"> (tab baru)</span>
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>

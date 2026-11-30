@@ -145,3 +145,20 @@ test.describe("chat answer", () => {
     expect(last.y + last.height).toBeLessThanOrEqual(nav.y);
   });
 });
+
+test("chat keeps a source that has no link", async ({ page }) => {
+  await session(page);
+  await page.route(`${API}/**`, (route) =>
+    json(route, {
+      answer: "Perlu NIB.",
+      citations: [{ obligation_id: "OSS-004", source_article: "PP No. 28 Tahun 2025 Pasal 131", source_url: "" }],
+      disclaimer: "Panduan awal.",
+    }),
+  );
+  await page.goto("/tanya");
+  await page.locator("#question").fill("apa saja izin warung makan nasi padang");
+  await page.getByRole("button", { name: "Tanya" }).click();
+  const answer = page.getByRole("region", { name: "Jawaban" });
+  await expect(answer.getByText("PP No. 28 Tahun 2025 Pasal 131")).toBeVisible();
+  await expect(answer.getByRole("link", { name: /Buka sumber resmi/ })).toHaveCount(0);
+});

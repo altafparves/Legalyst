@@ -20,8 +20,8 @@ export function getApiUrl(path: string): string {
   return new URL(path, `${apiBaseUrl.replace(/\/$/, "")}/`).toString();
 }
 
-/** Longest we wait for the API. Covers a cold-started free-tier server (up to about a minute). */
-const REQUEST_TIMEOUT_MS = 60_000;
+/** Longest we wait for the API: a cold-started free-tier server (about 60 s) plus an AI answer (about 20 s). */
+export const REQUEST_TIMEOUT_MS = 120_000;
 
 function withTimeout(signal?: AbortSignal | null): AbortSignal {
   const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);

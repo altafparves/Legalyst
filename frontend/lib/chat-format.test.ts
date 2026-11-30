@@ -36,4 +36,12 @@ describe("groupCitations", () => {
       { url: "https://y", articles: ["PP 28/2025"] },
     ]);
   });
+  it("keeps citations that have no URL instead of dropping them", () => {
+    expect(
+      groupCitations([
+        { obligation_id: "A", source_article: "PP 28/2025", source_url: "" },
+        { obligation_id: "B", source_article: "UU 33/2014", source_url: "" },
+      ]),
+    ).toEqual([{ url: "", articles: ["PP 28/2025", "UU 33/2014"] }]);
+  });
 });

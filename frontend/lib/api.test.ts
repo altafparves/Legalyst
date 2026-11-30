@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ApiError, apiErrorDetail, apiErrorMessage, classifyApiError } from "./api";
+import { ApiError, REQUEST_TIMEOUT_MS, apiErrorDetail, apiErrorMessage, classifyApiError } from "./api";
 
 describe("classifyApiError", () => {
   it("separates network, timeout and HTTP statuses", () => {
@@ -33,5 +33,11 @@ describe("apiErrorDetail", () => {
     expect(d).toContain("500");
     expect(d).toContain("boom");
     expect(apiErrorDetail(new TypeError("Failed to fetch"))).toContain("Failed to fetch");
+  });
+});
+
+describe("REQUEST_TIMEOUT_MS", () => {
+  it("leaves room for a cold start (about 60 s) plus an AI answer (about 20 s)", () => {
+    expect(REQUEST_TIMEOUT_MS).toBeGreaterThanOrEqual(90_000);
   });
 });
