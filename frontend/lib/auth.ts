@@ -45,7 +45,7 @@ export function authErrorMessage(mode: AuthMode, error: unknown): string {
       return "Email sudah terdaftar. Silakan masuk.";
     }
     if (mode === "login" && error.status === 401) {
-      return "Email atau kata sandi salah.";
+      return "Email atau kata sandi belum cocok. Coba lagi.";
     }
     if (error.status === 422) {
       return "Data tidak valid. Periksa kembali email dan kata sandi.";

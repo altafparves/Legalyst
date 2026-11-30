@@ -104,9 +104,11 @@ test("login -> onboarding -> dashboard -> documents", async ({ page }) => {
   await page
     .locator("#description")
     .fill("Saya bikin keripik pisang aneka rasa dari dapur rumah lalu dijual lewat WhatsApp dan titip di warung");
-  await page.getByRole("button", { name: /Analisis Kode KBLI Saya/ }).click();
+  await page.locator("#businessName").fill("Dapur Keripik Uji");
+  await page.locator("#location").fill("Sleman, DI Yogyakarta");
+  await page.getByRole("button", { name: /Cari jenis usaha/ }).click();
   await expect(page.getByText("Industri Makanan Ringan Lainnya").first()).toBeVisible();
-  await page.getByRole("button", { name: /Gunakan KBLI Ini/ }).click();
+  await page.getByRole("button", { name: /Lanjut ke checklist/ }).click();
 
   await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.getByText("Nomor Induk Berusaha (NIB)")).toBeVisible();

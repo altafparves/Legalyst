@@ -200,6 +200,7 @@ def render_document_pdf_bytes(
 
         profile_rows = [
             ("Nama Usaha", profile.business_name or "Usaha UMKM"),
+            ("Lokasi Usaha", profile.location or "-"),
             ("Kode & Judul KBLI 2025", f"{kbli_code} - {kbli_title}"),
             ("Skala Usaha", f"{scale_label} ({profile.business_scale})"),
             ("Tingkat Risiko OSS-RBA", risk_label),
@@ -355,6 +356,7 @@ def render_document_pdf_bytes(
             f"{title} ({issuer})",
             legal_basis,
             f"Nama Usaha: {profile.business_name}",
+            f"Lokasi Usaha: {profile.location or '-'}",
             f"Kode KBLI 2025: {kbli_code} - {kbli_title}",
             f"Skala Usaha: {profile.business_scale} | Risiko: {profile.risk_tier}",
             f"Deskripsi: {profile.description}",

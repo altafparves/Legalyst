@@ -3,11 +3,13 @@
 import { useState, type ComponentProps, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Field as FormField } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { TopBar } from "@/components/top-bar";
+import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { authErrorMessage, submitAuth, type AuthMode } from "@/lib/auth";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -18,8 +20,8 @@ type FieldErrors = Partial<Record<Field, string>>;
 
 const copy = {
   login: {
-    title: "Masuk ke Legalyst",
-    subtitle: "Lanjutkan cek kepatuhan usaha Anda.",
+    title: "Urus izin usaha, tanpa pusing.",
+    subtitle: "Masuk untuk melanjutkan checklist usaha Anda.",
     submit: "Masuk",
     pending: "Memproses...",
     switchPrompt: "Belum punya akun?",
@@ -27,7 +29,7 @@ const copy = {
     switchHref: "/register",
   },
   register: {
-    title: "Buat akun Legalyst",
+    title: "Buat akun Anda",
     subtitle: "Mulai petakan izin dan kewajiban usaha Anda.",
     submit: "Daftar",
     pending: "Memproses...",
@@ -109,93 +111,69 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     }
   }
 
-  function field(
-    name: Field,
-    label: string,
-    props: ComponentProps<typeof Input>,
-  ) {
+  function field(name: Field, label: string, props: ComponentProps<typeof Input>, helper?: string) {
     const error = errors[name];
-    const errorId = `${name}-error`;
     return (
-      <div className="space-y-2">
-        <Label htmlFor={name}>{label}</Label>
+      <FormField label={label} htmlFor={name} error={error} helper={helper}>
         <Input
           id={name}
           name={name}
           value={values[name]}
           onChange={(event) => update(name, event.target.value)}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
           disabled={pending}
           {...props}
         />
-        {error && (
-          <p id={errorId} className="text-sm text-red-600">
-            {error}
-          </p>
-        )}
-      </div>
+      </FormField>
     );
   }
 
   return (
-    <section className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-      <p className="text-sm font-medium uppercase tracking-[0.2em] text-slate-500">
-        Legalyst
-      </p>
-      <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950">
-        {text.title}
-      </h1>
-      <p className="mt-2 text-sm text-slate-600">{text.subtitle}</p>
+    <>
+      {mode === "login" ? <TopBar variant="brand" /> : <TopBar variant="back" title="Daftar" />}
+      <section className="space-y-xl">
+        <div className="space-y-sm">
+          <h1 className="text-h1 text-text-brand">{text.title}</h1>
+          <p className="text-body-1 text-text-secondary">{text.subtitle}</p>
+        </div>
 
-      {sessionExpired && (
-        <p
-          role="status"
-          className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900"
-        >
-          Sesi Anda telah berakhir. Silakan masuk kembali.
+        {sessionExpired && (
+          <p role="status" className="flex items-start gap-sm rounded-md bg-bg-sunken p-md text-body-2-semibold text-text-primary">
+            <Icon name="schedule" className="text-[20px]" />
+            Sesi Anda telah berakhir. Silakan masuk kembali.
+          </p>
+        )}
+        {serverError && (
+          <p role="alert" className="flex items-start gap-sm rounded-md bg-bg-danger p-md text-body-2-semibold text-text-on-danger">
+            <Icon name="error" className="text-[20px]" />
+            {serverError}
+          </p>
+        )}
+
+        <form className="space-y-xl" onSubmit={handleSubmit} noValidate>
+          {field("email", "Email", { type: "email", autoComplete: "email", placeholder: "nama@usaha.com" })}
+          {field(
+            "password",
+            "Kata sandi",
+            { type: "password", autoComplete: mode === "login" ? "current-password" : "new-password" },
+            mode === "register" ? "Gunakan huruf dan angka agar lebih aman." : undefined,
+          )}
+          {mode === "register" &&
+            field("confirmPassword", "Ulangi kata sandi", { type: "password", autoComplete: "new-password" })}
+
+          <Button type="submit" className="w-full" disabled={pending}>
+            {pending ? text.pending : text.submit}
+          </Button>
+        </form>
+
+        <p className="text-center text-body-2 text-text-secondary">
+          {text.switchPrompt}{" "}
+          <Link href={text.switchHref} className="inline-flex min-h-11 items-center text-body-2-semibold text-text-brand underline">
+            {text.switchLabel}
+          </Link>
         </p>
-      )}
-
-      <form className="mt-8 space-y-5" onSubmit={handleSubmit} noValidate>
-        {field("email", "Email", {
-          type: "email",
-          autoComplete: "email",
-          placeholder: "nama@usaha.com",
-        })}
-        {field("password", "Kata sandi", {
-          type: "password",
-          autoComplete: mode === "login" ? "current-password" : "new-password",
-          placeholder:
-            mode === "register"
-              ? `Minimal ${MIN_PASSWORD_LENGTH} karakter`
-              : undefined,
-        })}
-        {mode === "register" &&
-          field("confirmPassword", "Ulangi kata sandi", {
-            type: "password",
-            autoComplete: "new-password",
-          })}
-
-        <Button type="submit" className="w-full" disabled={pending}>
-          {pending && <Loader2 className="animate-spin" aria-hidden />}
-          {pending ? text.pending : text.submit}
-        </Button>
-
-        <p role="alert" aria-live="polite" className="min-h-5 text-sm">
-          {serverError && <span className="text-red-600">{serverError}</span>}
-        </p>
-      </form>
-
-      <p className="text-center text-sm text-slate-600">
-        {text.switchPrompt}{" "}
-        <Link
-          href={text.switchHref}
-          className="font-medium text-slate-900 underline-offset-4 hover:underline"
-        >
-          {text.switchLabel}
-        </Link>
-      </p>
-    </section>
+        {mode === "register" && <DisclaimerBanner />}
+      </section>
+    </>
   );
 }
