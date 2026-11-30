@@ -195,11 +195,11 @@ class ChecklistItem(BaseModel):
     issuing_agency: str = Field(examples=["Kementerian Investasi dan Hilirisasi/BKPM"])
     citation: str = Field(
         description="Mandatory regulatory article citation (FR 7).",
-        examples=["PP No. 5 Tahun 2021 Pasal 12 ayat (1) dan ayat (2) jo. PP No. 28 Tahun 2025"],
+        examples=["PP No. 28 Tahun 2025 Pasal 130 dan Pasal 220 ayat (1)–(2)"],
     )
     source_article: str = Field(
         description="Alias of citation matching obligations.source_article column.",
-        examples=["PP No. 5 Tahun 2021 Pasal 12 ayat (1) dan ayat (2) jo. PP No. 28 Tahun 2025"],
+        examples=["PP No. 28 Tahun 2025 Pasal 130 dan Pasal 220 ayat (1)–(2)"],
     )
     source_url: str = Field(
         description="Direct official regulation link (FR 7).",
@@ -260,7 +260,7 @@ class ChatAskRequest(BaseModel):
 class ChatCitation(BaseModel):
     obligation_id: str = Field(examples=["OSS-001"])
     source_article: str = Field(
-        examples=["PP No. 5 Tahun 2021 Pasal 12 ayat (1) dan ayat (2) jo. PP No. 28 Tahun 2025"]
+        examples=["PP No. 28 Tahun 2025 Pasal 130 dan Pasal 220 ayat (1)–(2)"]
     )
     source_url: str = Field(
         examples=["https://peraturan.bpk.go.id/Details/161835/pp-no-5-tahun-2021"]

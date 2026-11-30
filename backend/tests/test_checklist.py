@@ -202,7 +202,7 @@ def test_checklist_grounded_llm_synthesis_and_ttl_cache(monkeypatch: pytest.Monk
     oss_001 = next(i for i in items1 if i["obligation_id"] == "OSS-001")
     assert oss_001["title"] == "Daftar NIB di Sistem OSS-RBA"  # corpus title wins over LLM title
     assert "portal OSS" in oss_001["requirement_text"]
-    assert "PP No. 5 Tahun 2021" in oss_001["source_article"]
+    assert "PP No. 28 Tahun 2025" in oss_001["source_article"]
     assert oss_001["source_url"].startswith("https://")
     assert call_count == 1
 

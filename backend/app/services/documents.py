@@ -37,7 +37,7 @@ DOCUMENT_CATALOG: dict[DocumentTypeLiteral, tuple[str, str]] = {
 
 DOCUMENT_CLAUSES: dict[DocumentTypeLiteral, tuple[str, list[str]]] = {
     "surat_pernyataan_mandiri_oss": (
-        "Dasar Hukum: PP No. 5 Tahun 2021 & Peraturan BKPM No. 4 Tahun 2021 Lampiran III & IV",
+        "Dasar Hukum: PP No. 28 Tahun 2025 & Peraturan BKPM No. 4 Tahun 2021 Lampiran III & IV",
         [
             "1. Bersedia menjaga Keselamatan, Keamanan, Kesehatan, dan Pelestarian Fungsi Lingkungan (K3L) dalam menjalankan kegiatan usaha.",
             "2. Menyatakan kesanggupan pengelolaan dan pemantauan lingkungan hidup (SPPL) sesuai ketentuan perizinan berusaha berbasis risiko.",
