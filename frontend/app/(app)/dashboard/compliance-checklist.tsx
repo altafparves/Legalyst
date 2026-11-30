@@ -235,7 +235,7 @@ export function ComplianceChecklist() {
 }
 
 function PageShell({ children }: { children?: React.ReactNode }) {
-  return <div className="mx-auto w-full max-w-xl px-4 py-6 space-y-6">{children}</div>;
+  return <div className="mx-auto w-full max-w-(--container-xl) px-4 py-6 space-y-6">{children}</div>;
 }
 
 function ObligationCard({

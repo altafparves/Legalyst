@@ -1,24 +1,103 @@
 @import "tailwindcss";
 
+/*
+ * Legalyst design tokens (#100). Values copied from docs/design/DESIGN.md.
+ * Primitives are private: components use the semantic tokens in @theme below.
+ */
 :root {
-  --background: #f8fafc;
-  --foreground: #020617;
-  --card: #ffffff;
-  --card-foreground: #020617;
-  --primary: #0f172a;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #94a3b8;
-  --radius: 0.5rem;
+  /* Primitif */
+  --cream-50: #fbf7ee;
+  --cream-100: #f5eedf;
+  --cream-200: #ebe2ce;
+  --cream-300: #ddd1b8;
+  --navy-800: #163a5f;
+  --navy-900: #12294a;
+  --navy-950: #0b1f3a;
+  --ink-900: #17202f;
+  --ink-600: #4f5663;
+  --ink-500: #8c8372;
+  --gold-200: #e8d48a;
+  --gold-500: #d9a62e;
+  --gold-700: #7a5800;
+  --green-600: #0f7a43;
+  --terracotta-600: #b04020;
+  --red-600: #bf2a20;
+
+  /* Legacy shadcn variables, pointed at the new tokens so unmigrated screens keep working. */
+  --background: var(--color-bg-page);
+  --foreground: var(--color-text-primary);
+  --card: var(--color-bg-surface);
+  --card-foreground: var(--color-text-primary);
+  --primary: var(--color-bg-inverse);
+  --primary-foreground: var(--color-text-on-inverse);
+  --secondary: var(--color-bg-sunken);
+  --secondary-foreground: var(--color-text-primary);
+  --muted: var(--color-bg-sunken);
+  --muted-foreground: var(--color-text-secondary);
+  --accent: var(--color-bg-sunken);
+  --accent-foreground: var(--color-text-primary);
+  --destructive: var(--color-bg-danger);
+  --destructive-foreground: var(--color-text-on-danger);
+  --border: var(--color-border-subtle);
+  --input: var(--color-border-default);
+  --ring: var(--color-border-strong);
+}
+
+@theme {
+  /* Semantik: latar */
+  --color-bg-page: var(--cream-100);
+  --color-bg-surface: var(--cream-50);
+  --color-bg-sunken: var(--cream-200);
+  --color-bg-inverse: var(--navy-900);
+  --color-bg-inverse-deep: var(--navy-950);
+  --color-bg-brand: var(--navy-800);
+  --color-bg-accent: var(--gold-500);
+  --color-bg-success: var(--green-600);
+  --color-bg-caution: var(--terracotta-600);
+  --color-bg-danger: var(--red-600);
+
+  /* Semantik: teks */
+  --color-text-primary: var(--ink-900);
+  --color-text-secondary: var(--ink-600);
+  --color-text-brand: var(--navy-900);
+  --color-text-on-inverse: var(--cream-50);
+  --color-text-on-brand: var(--cream-50);
+  --color-text-on-success: var(--cream-50);
+  --color-text-on-caution: var(--cream-50);
+  --color-text-on-danger: var(--cream-50);
+  --color-text-on-accent: var(--ink-900);
+  --color-text-accent: var(--gold-700);
+  --color-text-success: var(--green-600);
+  --color-text-caution: var(--terracotta-600);
+  --color-text-danger: var(--red-600);
+
+  /* Semantik: border */
+  --color-border-default: var(--ink-500);
+  --color-border-subtle: var(--cream-300);
+  --color-border-strong: var(--navy-900);
+  --color-border-accent: var(--gold-500);
+
+  /* Spasi */
+  --spacing-2xs: 2px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 40px;
+  --spacing-4xl: 56px;
+  --spacing-5xl: 72px;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Efek: hanya untuk bottom sheet */
+  --shadow-sheet: 0 -8px 24px 0 rgb(18 41 74 / 0.14);
 }
 
 @theme inline {
@@ -39,11 +118,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
 
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }

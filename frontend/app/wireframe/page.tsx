@@ -121,12 +121,12 @@ type ChecklistProps = { checked: Set<number>; complete: number; filter: Filter; 
 
 function ChecklistView(props: ChecklistProps) {
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-(--container-5xl)">
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <p className="text-sm font-semibold text-[var(--brand-dark)]">Langkah 2 dari 3</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Checklist kewajiban usaha</h1>
-          <p className="mt-3 max-w-2xl text-base leading-7 text-[var(--ink-muted)]">Tandai kewajiban yang sudah dipenuhi. Cek sumber regulasi jika Anda butuh konteks lebih lanjut.</p>
+          <p className="mt-3 max-w-(--container-2xl) text-base leading-7 text-[var(--ink-muted)]">Tandai kewajiban yang sudah dipenuhi. Cek sumber regulasi jika Anda butuh konteks lebih lanjut.</p>
         </div>
         <button onClick={props.onOpenDocuments} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--brand-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2">Lihat dokumen <ChevronRight className="size-4" aria-hidden /></button>
       </div>
@@ -171,10 +171,10 @@ function ChecklistView(props: ChecklistProps) {
 
 function DocumentsView({ onDownload }: { onDownload: (name: string) => void }) {
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-(--container-5xl)">
       <p className="text-sm font-semibold text-[var(--brand-dark)]">Langkah 3 dari 3</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Dokumen Anda</h1>
-      <p className="mt-3 max-w-2xl text-base leading-7 text-[var(--ink-muted)]">Unduh hasil pemetaan kewajiban usaha Anda. Dokumen ini membantu persiapan, tetapi bukan pengganti nasihat hukum.</p>
+      <p className="mt-3 max-w-(--container-2xl) text-base leading-7 text-[var(--ink-muted)]">Unduh hasil pemetaan kewajiban usaha Anda. Dokumen ini membantu persiapan, tetapi bukan pengganti nasihat hukum.</p>
       <div className="mt-8 grid gap-4 md:grid-cols-3"><StatCard label="Dokumen tersedia" value="3" icon={<FileText />} /><StatCard label="Kewajiban dipetakan" value="4" icon={<ClipboardCheck />} /><StatCard label="Terakhir diperbarui" value="Hari ini" icon={<LayoutDashboard />} /></div>
       <section className="mt-6 overflow-hidden rounded-xl border border-[var(--line)] bg-white shadow-sm">
         <div className="border-b border-[var(--line)] px-5 py-4 sm:px-6"><h2 className="font-semibold">PDF yang sudah dibuat</h2><p className="mt-1 text-sm text-[var(--ink-muted)]">3 dokumen siap diunduh</p></div>

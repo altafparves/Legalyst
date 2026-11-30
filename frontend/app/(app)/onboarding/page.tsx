@@ -14,7 +14,7 @@ export default function OnboardingPage() {
     <div className="flex min-h-full flex-col">
       <ComplianceStepper currentStep={1} />
 
-      <div className="mx-auto w-full max-w-xl space-y-6 px-4 py-6">
+      <div className="mx-auto w-full max-w-(--container-xl) space-y-6 px-4 py-6">
         <div className="space-y-1 text-center sm:text-left">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
             <Sparkles className="h-3.5 w-3.5" aria-hidden />

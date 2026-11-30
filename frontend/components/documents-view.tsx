@@ -38,7 +38,7 @@ function Shell({ children }: { children?: React.ReactNode }) {
   return (
     <div className="flex min-h-full flex-col">
       <ComplianceStepper currentStep={3} />
-      <div className="mx-auto w-full max-w-xl space-y-6 px-4 py-6">{children}</div>
+      <div className="mx-auto w-full max-w-(--container-xl) space-y-6 px-4 py-6">{children}</div>
     </div>
   );
 }

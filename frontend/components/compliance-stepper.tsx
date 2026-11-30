@@ -14,7 +14,7 @@ const steps = [
 export function ComplianceStepper({ currentStep }: StepperProps) {
   return (
     <div className="w-full bg-card border-b border-border py-3 px-4 shadow-xs">
-      <div className="mx-auto max-w-xl flex items-center justify-between text-xs sm:text-sm">
+      <div className="mx-auto max-w-(--container-xl) flex items-center justify-between text-xs sm:text-sm">
         {steps.map((item, idx) => {
           const isDone = item.step < currentStep;
           const isActive = item.step === currentStep;

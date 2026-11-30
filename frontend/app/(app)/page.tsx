@@ -32,7 +32,7 @@ export default function Home() {
   const { profile, hydrated } = useBusinessProfile();
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-8 sm:py-12">
+    <div className="mx-auto w-full max-w-(--container-3xl) space-y-8 px-4 py-8 sm:py-12">
       <section className="rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-10">
         <div className="space-y-4">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
@@ -42,7 +42,7 @@ export default function Home() {
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
             Cek Izin &amp; Kewajiban Usaha Anda dalam 3 Langkah
           </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p className="max-w-(--container-2xl) text-sm leading-relaxed text-muted-foreground sm:text-base">
             Legalyst membantu pelaku UMKM kuliner dan ritel menemukan kode KBLI 2025 yang tepat,
             menyusun checklist kewajiban hukum berbasis OSS-RBA, dan menyiapkan draf dokumen
             kepatuhan.

@@ -139,7 +139,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   }
 
   return (
-    <section className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+    <section className="w-full max-w-(--container-sm) rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
       <p className="text-sm font-medium uppercase tracking-[0.2em] text-slate-500">
         Legalyst
       </p>
