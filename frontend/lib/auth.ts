@@ -1,4 +1,7 @@
 import { ApiError, apiFetch } from "@/lib/api";
+import { clearToken, getToken, setToken } from "@/lib/token";
+
+export { clearToken, getToken };
 
 export type AuthMode = "login" | "register";
 
@@ -8,24 +11,6 @@ export type AuthCredentials = {
 };
 
 type TokenResponse = { access_token: string; token_type: string };
-
-const TOKEN_KEY = "legalyst_token";
-
-export function getToken(): string | null {
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function clearToken(): void {
-  try {
-    localStorage.removeItem(TOKEN_KEY);
-  } catch {
-    // storage unavailable (private mode); nothing to clear
-  }
-}
 
 function jsonPost(body: AuthCredentials): RequestInit {
   return {
@@ -40,7 +25,7 @@ async function login(credentials: AuthCredentials): Promise<void> {
     "/auth/login",
     jsonPost(credentials),
   );
-  localStorage.setItem(TOKEN_KEY, access_token);
+  setToken(access_token);
 }
 
 // Registering does not return a token, so sign in right after.
@@ -60,11 +45,15 @@ export function authErrorMessage(mode: AuthMode, error: unknown): string {
       return "Email sudah terdaftar. Silakan masuk.";
     }
     if (mode === "login" && error.status === 401) {
-      return "Email atau kata sandi salah.";
+      return "Email atau kata sandi belum cocok. Coba lagi.";
     }
     if (error.status === 422) {
       return "Data tidak valid. Periksa kembali email dan kata sandi.";
     }
   }
   return "Tidak dapat terhubung ke server. Coba lagi nanti.";
+}
+
+export function fetchMe(): Promise<{ email: string }> {
+  return apiFetch<{ email: string }>("/auth/me");
 }

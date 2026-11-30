@@ -1,51 +1,74 @@
 @import "tailwindcss";
 
+/* Tokens copied from docs/design/DESIGN.md. */
 :root {
-  --background: #f8fafc;
-  --foreground: #020617;
-  --card: #ffffff;
-  --card-foreground: #020617;
-  --primary: #0f172a;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #94a3b8;
-  --radius: 0.5rem;
+  --cream-50: #fbf7ee;
+  --cream-100: #f5eedf;
+  --cream-200: #ebe2ce;
+  --cream-300: #ddd1b8;
+  --navy-800: #163a5f;
+  --navy-900: #12294a;
+  --navy-950: #0b1f3a;
+  --ink-900: #17202f;
+  --ink-600: #4f5663;
+  --ink-500: #8c8372;
+  --gold-500: #d9a62e;
+  --gold-700: #7a5800;
+  --green-600: #0f7a43;
+  --terracotta-600: #b04020;
+  --red-600: #bf2a20;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+  --color-bg-page: var(--cream-100);
+  --color-bg-surface: var(--cream-50);
+  --color-bg-sunken: var(--cream-200);
+  --color-bg-inverse: var(--navy-900);
+  --color-bg-inverse-deep: var(--navy-950);
+  --color-bg-brand: var(--navy-800);
+  --color-bg-accent: var(--gold-500);
+  --color-bg-success: var(--green-600);
+  --color-bg-caution: var(--terracotta-600);
+  --color-bg-danger: var(--red-600);
+  --color-text-primary: var(--ink-900);
+  --color-text-secondary: var(--ink-600);
+  --color-text-brand: var(--navy-900);
+  --color-text-on-inverse: var(--cream-50);
+  --color-text-on-brand: var(--cream-50);
+  --color-text-on-success: var(--cream-50);
+  --color-text-on-caution: var(--cream-50);
+  --color-text-on-danger: var(--cream-50);
+  --color-text-on-accent: var(--ink-900);
+  --color-text-accent: var(--gold-700);
+  --color-text-success: var(--green-600);
+  --color-text-caution: var(--terracotta-600);
+  --color-text-danger: var(--red-600);
+  --color-border-default: var(--ink-500);
+  --color-border-subtle: var(--cream-300);
+  --color-border-strong: var(--navy-900);
+  --color-border-accent: var(--gold-500);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --spacing-2xs: 2px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 40px;
+  --spacing-4xl: 56px;
+  --spacing-5xl: 72px;
 
-  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --shadow-sheet: 0 -8px 24px rgb(18 41 74 / 0.14);
+
+  --font-sans: var(--nf-body), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--nf-heading), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Keep resets in the base layer so Tailwind utilities can override them. */
@@ -65,8 +88,8 @@
     display: flex;
     flex-direction: column;
     font-family: var(--font-sans);
-    color: var(--foreground);
-    background: var(--background);
+    color: var(--ink-900);
+    background: var(--cream-100);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -81,4 +104,25 @@
     color: inherit;
     text-decoration: none;
   }
+}
+
+/* Type styles from DESIGN.md "Tipografi" */
+@utility text-h1 { font: 700 32px/38px var(--font-heading); letter-spacing: -0.01em; }
+@utility text-h2 { font: 700 24px/30px var(--font-heading); letter-spacing: -0.005em; }
+@utility text-h3 { font: 600 20px/26px var(--font-heading); }
+@utility text-subtitle-1 { font: 600 18px/26px var(--font-sans); }
+@utility text-subtitle-2 { font: 500 16px/24px var(--font-sans); }
+@utility text-body-1 { font: 400 16px/26px var(--font-sans); }
+@utility text-body-1-semibold { font: 600 16px/26px var(--font-sans); }
+@utility text-body-2 { font: 400 14px/22px var(--font-sans); }
+@utility text-body-2-semibold { font: 600 14px/22px var(--font-sans); }
+@utility text-label { font: 700 12px/16px var(--font-sans); letter-spacing: 0.03em; }
+
+/* The spacing tokens sm/md/lg/xl collide with Tailwind's container sizes in max-w-*.
+   Pin the old widths for unmigrated screens. Remove with the legacy screens (X01). */
+@layer utilities {
+  .max-w-sm { max-width: 24rem; }
+  .max-w-md { max-width: 28rem; }
+  .max-w-lg { max-width: 32rem; }
+  .max-w-xl { max-width: 36rem; }
 }
