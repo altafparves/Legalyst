@@ -77,6 +77,12 @@ export default function Home() {
             </section>
           )}
 
+          <Link href="/tanya" className="flex min-h-14 items-center gap-md rounded-lg bg-bg-sunken p-lg">
+            <Icon name="forum" className="text-text-brand" />
+            <span className="flex-1 text-body-1-semibold">Tanya soal aturan</span>
+            <Icon name="chevron_right" />
+          </Link>
+
           <Link href="/documents" className="flex min-h-14 items-center gap-md rounded-lg bg-bg-sunken p-lg">
             <Icon name="description" className="text-text-brand" />
             <span className="flex-1 text-body-1-semibold">Dokumen siap dibuat</span>

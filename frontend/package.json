@@ -9,7 +9,8 @@
     "lint": "eslint",
     "sync:obligations": "node scripts/sync-obligations.mjs",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:live": "playwright test -c playwright.live.config.ts"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.3",
