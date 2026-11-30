@@ -2,7 +2,7 @@
 
 import { useState, type ComponentProps, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -80,6 +80,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [pending, setPending] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const sessionExpired = mode === "login" && searchParams.get("expired") === "1";
 
   function update(field: Field, value: string) {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -145,6 +147,15 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         {text.title}
       </h1>
       <p className="mt-2 text-sm text-slate-600">{text.subtitle}</p>
+
+      {sessionExpired && (
+        <p
+          role="status"
+          className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900"
+        >
+          Sesi Anda telah berakhir. Silakan masuk kembali.
+        </p>
+      )}
 
       <form className="mt-8 space-y-5" onSubmit={handleSubmit} noValidate>
         {field("email", "Email", {

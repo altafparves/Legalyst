@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut } from "lucide-react";
 
+import { useBusinessProfile } from "@/components/business-profile-provider";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { clearToken, useAuthToken } from "@/lib/token";
 import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
 
 const links = [
   { href: "/", label: "Beranda" },
@@ -15,6 +18,15 @@ const links = [
 
 export function Nav() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { token, hydrated } = useAuthToken();
+  const { setProfile } = useBusinessProfile();
+
+  function handleLogout() {
+    clearToken();
+    setProfile(null);
+    router.push("/login");
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-md">
@@ -49,12 +61,37 @@ export function Nav() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/login" className={buttonVariants({ variant: "outline", size: "sm", className: "h-12 px-4 md:h-8 md:px-3" })}>
-            Masuk
-          </Link>
-          <Link href="/register" className={buttonVariants({ size: "sm", className: "h-12 px-4 md:h-8 md:px-3" })}>
-            Daftar
-          </Link>
+          {hydrated && token ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleLogout}
+              className="h-12 gap-1.5 px-4 md:h-8 md:px-3"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden />
+              <span>Keluar</span>
+            </Button>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                  className: "h-12 px-4 md:h-8 md:px-3",
+                })}
+              >
+                Masuk
+              </Link>
+              <Link
+                href="/register"
+                className={buttonVariants({ size: "sm", className: "h-12 px-4 md:h-8 md:px-3" })}
+              >
+                Daftar
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>
