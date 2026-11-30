@@ -1,3 +1,4 @@
+import { profileToApiBody, type BusinessProfile } from "@/lib/business-profile";
 import { apiFetch, apiFetchBlob } from "@/lib/api";
 import { buildSamplePdf, buildZip } from "@/lib/sample-files";
 
@@ -109,10 +110,7 @@ function asBlob(bytes: Uint8Array, type: string): Blob {
  * Menyinkronkan profil usaha aktif ke backend lalu memicu pembuatan 3 draf dokumen.
  * Tanpa NEXT_PUBLIC_API_BASE_URL, langsung mengembalikan daftar dokumen stub.
  */
-export async function syncAndGenerateDocuments(profile: {
-  description: string;
-  kbli: KbliInfo;
-}): Promise<GeneratedDocument[]> {
+export async function syncAndGenerateDocuments(profile: BusinessProfile): Promise<GeneratedDocument[]> {
   if (!isDocumentsApiConfigured) {
     return DOCUMENTS;
   }
@@ -120,11 +118,7 @@ export async function syncAndGenerateDocuments(profile: {
   await apiFetch("/api/v1/business-profile", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      description: profile.description,
-      kbli_code: profile.kbli.code,
-      business_scale: "mikro",
-    }),
+    body: JSON.stringify(profileToApiBody(profile)),
   });
 
   const res = await apiFetch<DocumentListResponse>("/api/v1/documents/generate", {
