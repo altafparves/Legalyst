@@ -53,3 +53,7 @@ export function authErrorMessage(mode: AuthMode, error: unknown): string {
   }
   return "Tidak dapat terhubung ke server. Coba lagi nanti.";
 }
+
+export function fetchMe(): Promise<{ email: string }> {
+  return apiFetch<{ email: string }>("/auth/me");
+}

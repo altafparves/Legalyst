@@ -26,6 +26,7 @@ class BusinessProfile(Base):
     business_name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     kbli_code: Mapped[str | None] = mapped_column(String(5))
+    location: Mapped[str | None] = mapped_column(String(255), nullable=True)
     business_scale: Mapped[str] = mapped_column(
         String(20), nullable=False, default="mikro", server_default="mikro"
     )

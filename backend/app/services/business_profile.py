@@ -37,6 +37,7 @@ def to_business_profile_response(profile: BusinessProfile) -> BusinessProfileRes
         user_id=profile.user_id,
         business_name=profile.business_name,
         description=profile.description,
+        location=profile.location,
         kbli_code=kbli_code,
         kbli_title=kbli_title,
         business_scale=business_scale,
@@ -63,6 +64,7 @@ def upsert_user_business_profile(
         )
 
     resolved_risk: RiskTier = payload.risk_tier or entry.default_risk_tier
+    location = (payload.location or "").strip() or None
 
     profile = (
         db.query(BusinessProfile)
@@ -76,6 +78,7 @@ def upsert_user_business_profile(
             user_id=user.id,
             business_name=payload.business_name.strip(),
             description=payload.description.strip(),
+            location=location,
             kbli_code=entry.kode,
             business_scale=payload.business_scale,
             risk_tier=resolved_risk,
@@ -85,6 +88,7 @@ def upsert_user_business_profile(
     else:
         profile.business_name = payload.business_name.strip()
         profile.description = payload.description.strip()
+        profile.location = location
         profile.kbli_code = entry.kode
         profile.business_scale = payload.business_scale
         profile.risk_tier = resolved_risk
