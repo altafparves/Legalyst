@@ -12,6 +12,14 @@ export type AuthCredentials = {
 
 type TokenResponse = { access_token: string; token_type: string };
 
+export type CurrentUser = { email: string };
+
+/** GET /auth/me: akun yang sedang masuk (butuh Bearer token). */
+export async function fetchMe(): Promise<CurrentUser> {
+  const { email } = await apiFetch<{ id: number; email: string; created_at: string }>("/auth/me");
+  return { email };
+}
+
 function jsonPost(body: AuthCredentials): RequestInit {
   return {
     method: "POST",
