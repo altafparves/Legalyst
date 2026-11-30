@@ -1,15 +1,16 @@
-import { Scale } from "lucide-react";
+import { Chip } from "@/components/ui/chip";
 
-interface CitationBadgeProps {
-  citation: string;
-}
-
-export function CitationBadge({ citation }: CitationBadgeProps) {
+export function CitationBadge({ citation, onClick }: { citation: string; onClick?: () => void }) {
+  const chip = <Chip tone="accent" icon="gavel" className="normal-case">{citation}</Chip>;
+  if (!onClick) return chip;
   return (
-    <span className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 shadow-2xs">
-      <Scale className="w-3 h-3 text-slate-500" />
-      <span>{citation}</span>
-    </span>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Dasar hukum: ${citation}`}
+      className="-my-sm flex min-h-11 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-accent"
+    >
+      {chip}
+    </button>
   );
 }
-
