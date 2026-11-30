@@ -1,336 +1,285 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, Loader2, Search, Sparkles } from "lucide-react";
 
+import { KbliCandidateRow } from "@/components/kbli-candidate";
 import { KbliManualSearch } from "@/components/kbli-manual-search";
+import { LoadingSteps } from "@/components/loading-steps";
 import { useBusinessProfile } from "@/components/business-profile-provider";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Tab } from "@/components/ui/tab";
+import { Textarea } from "@/components/ui/textarea";
 import { apiFetch } from "@/lib/api";
+import { profileToApiBody, type BusinessProfile } from "@/lib/business-profile";
+import { matchErrorMessage, matchKbli, type KbliCandidate } from "@/lib/profiler";
 import { getToken } from "@/lib/token";
-import { cn } from "@/lib/utils";
-import {
-  RISK_LABEL,
-  matchErrorMessage,
-  matchKbli,
-  type KbliCandidate,
-  type RiskLevel,
-} from "@/lib/profiler";
 
 const MIN_WORDS = 10;
+const MAX_LEN = 255;
+const LOW_MATCH = 0.5;
 
-const RISK_STYLE: Record<RiskLevel, { badge: string; dot: string }> = {
-  rendah: { badge: "bg-emerald-50 text-emerald-800 border-emerald-200", dot: "bg-emerald-600" },
-  "menengah rendah": { badge: "bg-lime-50 text-lime-900 border-lime-200", dot: "bg-lime-600" },
-  "menengah tinggi": { badge: "bg-amber-50 text-amber-900 border-amber-200", dot: "bg-amber-500" },
-  tinggi: { badge: "bg-red-50 text-red-800 border-red-200", dot: "bg-red-600" },
-};
+export type OnboardingStep = "describe" | "searching" | "pick" | "manual";
 
-const EXAMPLES = [
-  "Keripik & Snack Rumahan",
-  "Kedai Kopi & Minuman",
-  "Katering Makanan",
-  "Toko Kelontong",
-];
+const EXAMPLES = ["Keripik rumahan", "Kedai kopi", "Katering", "Toko kelontong"];
 
 const EXAMPLE_TEXT: Record<string, string> = {
-  "Keripik & Snack Rumahan":
+  "Keripik rumahan":
     "Saya memproduksi keripik pisang aneka rasa dari dapur rumah dan menjualnya ke warung sekitar serta toko oleh-oleh. Ada 2 pekerja.",
-  "Kedai Kopi & Minuman":
+  "Kedai kopi":
     "Saya punya kedai kopi kecil yang menjual kopi seduh dan minuman dingin langsung ke pelanggan, dengan 2 karyawan.",
-  "Katering Makanan":
+  Katering:
     "Saya menjual katering nasi boks rumahan untuk acara kantor dan arisan, dimasak sendiri di dapur rumah.",
-  "Toko Kelontong":
+  "Toko kelontong":
     "Saya membuka warung kelontong yang menjual sembako dan makanan ringan kemasan kepada warga sekitar.",
 };
+
+const SEARCH_STEPS = [
+  "Membaca cerita usaha Anda",
+  "Mencocokkan dengan KBLI 2025",
+  "Menyusun pilihan terbaik",
+];
 
 function countWords(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
+type Errors = Partial<Record<"businessName" | "location" | "description", string>>;
+
 export function BusinessProfiler() {
   const router = useRouter();
-  const { setProfile } = useBusinessProfile();
+  const { profile, setProfile } = useBusinessProfile();
+
+  const [step, setStep] = useState<OnboardingStep>("describe");
+  const [businessName, setBusinessName] = useState("");
+  const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
-  const [fieldError, setFieldError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [candidates, setCandidates] = useState<KbliCandidate[] | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
   const [activeChip, setActiveChip] = useState<string | null>(null);
-  const [manual, setManual] = useState<KbliCandidate | null>(null);
-  const [manualOpen, setManualOpen] = useState(false);
+  const [candidates, setCandidates] = useState<KbliCandidate[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [lowMatch, setLowMatch] = useState(false);
+  const [searchStep, setSearchStep] = useState(0);
+
+  // Prefill once from an existing profile ("Ubah profil usaha"); it may hydrate after mount.
+  const [prefilled, setPrefilled] = useState(false);
+  if (!prefilled && profile) {
+    setPrefilled(true);
+    setBusinessName(profile.businessName ?? "");
+    setLocation(profile.location ?? "");
+    setDescription(profile.description);
+  }
+
+  useEffect(() => {
+    if (step !== "searching") return;
+    const t = setInterval(() => setSearchStep((s) => Math.min(s + 1, SEARCH_STEPS.length - 1)), 600);
+    return () => clearInterval(t);
+  }, [step]);
 
   const wordCount = countWords(description);
-  // Pilihan manual (FR 3) tampil paling atas; duplikat dari hasil AI dibuang.
-  const shown = candidates
-    ? manual
-      ? [manual, ...candidates.filter((candidate) => candidate.code !== manual.code)]
-      : candidates
-    : null;
 
-  function updateDescription(value: string, chip: string | null = null) {
-    setDescription(value);
-    setActiveChip(chip);
-    setFieldError(null);
-    setSubmitError(null);
+  function validate(): Errors {
+    const e: Errors = {};
+    const name = businessName.trim();
+    const place = location.trim();
+    if (!name) e.businessName = "Nama usaha wajib diisi.";
+    else if (name.length > MAX_LEN) e.businessName = `Nama usaha maksimal ${MAX_LEN} karakter.`;
+    if (!place) e.location = "Lokasi usaha wajib diisi.";
+    else if (place.length > MAX_LEN) e.location = `Lokasi usaha maksimal ${MAX_LEN} karakter.`;
+    if (wordCount < MIN_WORDS) e.description = `Cerita usaha minimal ${MIN_WORDS} kata.`;
+    return e;
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    const found = validate();
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
 
-    if (wordCount < MIN_WORDS) {
-      setFieldError(`Deskripsi minimal ${MIN_WORDS} kata.`);
-      return;
-    }
-
-    setPending(true);
     setSubmitError(null);
+    setSearchStep(0);
+    setStep("searching");
     try {
       const result = await matchKbli(description.trim());
       setCandidates(result.candidates);
-      setManual(null);
-      setManualOpen(false);
-      setSelected(result.candidates[0]?.code ?? null);
+      const top = result.candidates[0];
+      const low = !top || top.confidence < LOW_MATCH;
+      setLowMatch(low);
+      setSelected(top?.code ?? null);
+      setStep(low ? "manual" : "pick");
     } catch (error) {
-      setCandidates(null);
-      setSelected(null);
       setSubmitError(matchErrorMessage(error));
-    } finally {
-      setPending(false);
+      setStep("describe");
     }
   }
 
-  function handleManualSelect(candidate: KbliCandidate) {
-    setManual(candidate);
-    setSelected(candidate.code);
-    setManualOpen(false);
-  }
-
-  function handleUseKbli() {
-    const chosen = shown?.find((candidate) => candidate.code === selected);
-    if (!chosen) return;
-    const trimmed = description.trim();
-    setProfile({
-      description: trimmed,
+  function finish(chosen: KbliCandidate, isManual: boolean) {
+    const next: BusinessProfile = {
+      description: description.trim(),
       kbli: { code: chosen.code, title: chosen.title },
-    });
+      businessName: businessName.trim(),
+      location: location.trim(),
+      scale: "mikro",
+    };
+    setProfile(next);
     if (process.env.NEXT_PUBLIC_API_BASE_URL && getToken()) {
       void apiFetch("/api/v1/business-profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          description: trimmed,
-          kbli_code: chosen.code,
-          business_scale: "mikro",
-          is_manual_override: chosen.code === manual?.code,
-        }),
+        body: JSON.stringify(profileToApiBody(next, isManual)),
       }).catch(() => {
-        // Best-effort DB sync; sessionStorage already holds the confirmed KBLI
+        // Best-effort sync; sessionStorage already holds the confirmed profile.
       });
     }
     router.push("/dashboard");
   }
 
-  return (
-    <>
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-xs sm:p-5"
-      >
-        <div className="space-y-2">
-          <label
-            htmlFor="description"
-            className="flex items-center justify-between text-sm font-semibold text-foreground"
+  if (step === "searching") {
+    return (
+      <section className="space-y-xl" aria-busy="true">
+        <h2 className="text-h2 text-text-brand">Kami sedang mencari</h2>
+        <div className="space-y-xs rounded-md bg-bg-sunken p-lg">
+          <p className="text-label uppercase text-text-secondary">Cerita Anda</p>
+          <p className="line-clamp-4 text-body-1">{description}</p>
+        </div>
+        <LoadingSteps steps={SEARCH_STEPS} active={searchStep} />
+        <Button variant="outline" className="w-full" onClick={() => setStep("describe")}>
+          Ubah cerita
+        </Button>
+      </section>
+    );
+  }
+
+  if (step === "pick") {
+    return (
+      <section className="space-y-xl">
+        <div className="space-y-sm">
+          <h2 className="text-h2 text-text-brand">Pilih jenis usaha Anda</h2>
+          <p className="text-body-1 text-text-secondary">
+            Berikut kode jenis usaha (KBLI) yang paling dekat dengan cerita Anda. Pilih yang paling sesuai.
+          </p>
+        </div>
+        <div role="radiogroup" aria-label="Kandidat kode KBLI" className="space-y-md">
+          {candidates.map((c) => (
+            <KbliCandidateRow key={c.code} candidate={c} selected={selected === c.code} onSelect={() => setSelected(c.code)} />
+          ))}
+        </div>
+        <div className="space-y-md">
+          <Button
+            className="w-full"
+            disabled={!selected}
+            onClick={() => {
+              const chosen = candidates.find((c) => c.code === selected);
+              if (chosen) finish(chosen, false);
+            }}
           >
-            <span>Deskripsi Usaha</span>
-            <span
-              className={cn(
-                "text-xs font-normal",
-                wordCount >= MIN_WORDS ? "text-emerald-700" : "text-muted-foreground",
-              )}
+            Lanjut ke checklist
+          </Button>
+          <Button variant="outline" className="w-full" onClick={() => setStep("manual")}>
+            Pilih sendiri
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
+  if (step === "manual") {
+    return (
+      <section className="space-y-xl">
+        <div className="space-y-sm">
+          {lowMatch && <Chip tone="caution" icon="help">Kecocokan rendah</Chip>}
+          <h2 className="text-h2 text-text-brand">{lowMatch ? "Kami kurang yakin" : "Pilih sendiri"}</h2>
+          <p className="text-body-1 text-text-secondary">
+            {lowMatch
+              ? "Cerita Anda belum cocok dengan satu jenis usaha. Cari sendiri kode jenis usaha (KBLI) yang paling dekat, atau ubah cerita Anda."
+              : "Cari kode jenis usaha (KBLI) yang paling dekat dengan usaha Anda."}
+          </p>
+        </div>
+        <Button variant="outline" className="w-full" onClick={() => setStep("describe")}>
+          Ubah cerita
+        </Button>
+        <KbliManualSearch onSelect={(c) => finish(c, true)} />
+      </section>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="space-y-xl">
+      <div className="space-y-sm">
+        <p className="text-label uppercase text-text-secondary">Langkah 1 dari 2</p>
+        <h2 className="text-h1 text-text-brand">Ceritakan usaha Anda</h2>
+        <p className="text-body-1 text-text-secondary">
+          Tulis produk atau jasa Anda dengan bahasa sehari-hari. Kami carikan kode jenis usaha (KBLI) yang cocok.
+        </p>
+      </div>
+
+      <Field label="Nama usaha" htmlFor="businessName" helper="Nama yang tertulis di dokumen Anda." error={errors.businessName}>
+        <Input
+          id="businessName"
+          value={businessName}
+          onChange={(e) => setBusinessName(e.target.value)}
+          placeholder="Contoh: Dapur Sambal Mak Nyuss"
+          aria-invalid={errors.businessName ? true : undefined}
+        />
+      </Field>
+
+      <Field label="Lokasi usaha" htmlFor="location" helper="Kota atau kabupaten tempat usaha berjalan." error={errors.location}>
+        <Input
+          id="location"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          placeholder="Contoh: Sleman, DI Yogyakarta"
+          aria-invalid={errors.location ? true : undefined}
+        />
+      </Field>
+
+      <Field label="Cerita usaha" htmlFor="description" error={errors.description}>
+        <Textarea
+          id="description"
+          rows={5}
+          value={description}
+          onChange={(e) => {
+            setDescription(e.target.value);
+            setActiveChip(null);
+          }}
+          hint={`${wordCount} dari minimal ${MIN_WORDS} kata`}
+          placeholder="Contoh: Saya jualan katering nasi boks rumahan untuk acara kantor dan arisan..."
+          aria-invalid={errors.description ? true : undefined}
+        />
+      </Field>
+
+      <div className="space-y-sm">
+        <p className="text-body-2 text-text-secondary">Contoh cepat</p>
+        <div className="flex flex-wrap gap-sm">
+          {EXAMPLES.map((chip) => (
+            <Tab
+              key={chip}
+              selected={activeChip === chip}
+              onClick={() => {
+                setDescription(EXAMPLE_TEXT[chip]);
+                setActiveChip(chip);
+                setErrors((prev) => ({ ...prev, description: undefined }));
+              }}
             >
-              {wordCount} / {MIN_WORDS} kata minimum
-            </span>
-          </label>
-          <textarea
-            id="description"
-            name="description"
-            rows={5}
-            value={description}
-            onChange={(event) => updateDescription(event.target.value)}
-            disabled={pending}
-            aria-invalid={fieldError ? true : undefined}
-            aria-describedby={fieldError ? "description-error" : undefined}
-            placeholder="Contoh: Saya jualan katering nasi boks rumahan untuk acara kantor dan arisan..."
-            className="w-full resize-y rounded-lg border border-input bg-background p-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20 disabled:opacity-60 aria-invalid:border-red-500 sm:text-sm"
-          />
-          {fieldError && (
-            <p id="description-error" className="text-sm text-red-600">
-              {fieldError}
-            </p>
-          )}
+              {chip}
+            </Tab>
+          ))}
         </div>
+      </div>
 
-        <div className="space-y-1.5">
-          <span className="text-xs text-muted-foreground">Contoh cepat:</span>
-          <div className="flex flex-wrap gap-2">
-            {EXAMPLES.map((chip) => (
-              <button
-                key={chip}
-                type="button"
-                disabled={pending}
-                aria-pressed={activeChip === chip}
-                onClick={() => updateDescription(EXAMPLE_TEXT[chip], chip)}
-                className={cn(
-                  "inline-flex min-h-12 items-center gap-1.5 rounded-full border px-4 text-xs transition-colors disabled:opacity-50",
-                  activeChip === chip
-                    ? "border-primary bg-primary/10 font-semibold text-primary"
-                    : "border-border bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
-              >
-                {activeChip === chip && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />}
-                {chip}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          disabled={pending}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-xs transition-all hover:bg-primary/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {pending ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-          ) : (
-            <Sparkles className="h-4 w-4" aria-hidden />
-          )}
-          <span>{pending ? "Menganalisis..." : "Analisis Kode KBLI Saya"}</span>
-        </button>
-
-        <p role="alert" className="text-sm text-red-600 empty:hidden">
+      {submitError && (
+        <p role="alert" className="text-body-2 text-text-danger">
           {submitError}
         </p>
-      </form>
-
-      {candidates && shown && (
-        <section className="space-y-3" aria-live="polite">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-foreground">
-              Hasil Pencocokan KBLI 2025
-            </h2>
-            <span className="text-xs text-muted-foreground">
-              {candidates.length} Kandidat Ditemukan
-            </span>
-          </div>
-
-          <div role="radiogroup" aria-label="Kandidat kode KBLI" className="space-y-3">
-            {shown.map((candidate, index) => {
-              const isSelected = selected === candidate.code;
-              const isManual = candidate.code === manual?.code;
-              const isTop = index === 0 && !isManual;
-              const percent = Math.round(candidate.confidence * 100);
-
-              return (
-                <label
-                  key={candidate.code}
-                  className={cn(
-                    "flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border bg-card p-4 transition-colors",
-                    isSelected ? "border-2 border-primary shadow-sm" : "border-border hover:border-primary/40",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="selectedKbli"
-                    value={candidate.code}
-                    checked={isSelected}
-                    onChange={() => setSelected(candidate.code)}
-                    className="mt-0.5 h-6 w-6 shrink-0 accent-primary"
-                  />
-                  <div className="min-w-0 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {isManual ? (
-                        <span className="rounded bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
-                          Pilihan Manual
-                        </span>
-                      ) : (
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold",
-                            isTop
-                              ? "border border-emerald-300 bg-emerald-100 text-emerald-800"
-                              : "bg-muted text-muted-foreground",
-                          )}
-                        >
-                          {isTop && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />}
-                          Kecocokan {percent}%{isTop && percent >= 85 && " (Sangat Cocok)"}
-                        </span>
-                      )}
-                      {isTop && (
-                        <span className="rounded bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
-                          Pilihan Utama
-                        </span>
-                      )}
-                    </div>
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
-                        isTop ? "border-blue-200 bg-blue-50 text-blue-700" : RISK_STYLE[candidate.risk].badge,
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "h-2 w-2 rounded-full",
-                          isTop ? "bg-blue-600" : RISK_STYLE[candidate.risk].dot,
-                        )}
-                        aria-hidden
-                      />
-                      {RISK_LABEL[candidate.risk]}
-                    </span>
-                    <h3 className="text-sm font-semibold text-foreground">
-                      KBLI {candidate.code}: {candidate.title}
-                    </h3>
-                    <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                      {candidate.description}
-                    </p>
-                  </div>
-                </label>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleUseKbli}
-            disabled={!selected}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-center text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <span>Gunakan KBLI Ini & Susun Checklist</span>
-            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
-          </button>
-
-          {manualOpen ? (
-            <KbliManualSearch onSelect={handleManualSelect} onClose={() => setManualOpen(false)} />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setManualOpen(true)}
-              className="flex min-h-12 w-full items-start gap-2 rounded-lg border border-border bg-muted/40 p-3 text-left text-xs leading-relaxed text-muted-foreground transition-colors hover:border-primary/40 hover:bg-muted"
-            >
-              <Search className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              <span>
-                Kode KBLI tidak pas?{" "}
-                <span className="font-semibold text-primary">
-                  Cari manual dengan nomor atau kata kunci.
-                </span>
-              </span>
-            </button>
-          )}
-        </section>
       )}
-    </>
+
+      <Button type="submit" className="w-full">
+        Cari jenis usaha
+      </Button>
+    </form>
   );
 }
