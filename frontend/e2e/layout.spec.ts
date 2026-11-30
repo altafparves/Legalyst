@@ -87,3 +87,22 @@ test.describe("dashboard checklist", () => {
     expect(btn.y + btn.height).toBeLessThanOrEqual(nav.y);
   });
 });
+
+test.describe("beranda", () => {
+  test("quick actions are above the fold, progress bar and card list", async ({ page }) => {
+    await seed(page);
+    await page.goto("/");
+    const tanya = page.getByRole("link", { name: /Tanya soal aturan/ });
+    await expect(tanya).toBeVisible();
+    const box = (await tanya.boundingBox())!;
+    const nav = (await page.getByRole("navigation", { name: "Menu utama" }).boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(nav.y);
+    const bar = page.getByRole("progressbar", { name: "Kemajuan kewajiban" });
+    await expect(bar).toHaveAttribute("aria-valuenow", "0");
+    const item = page.locator("main section", { has: page.getByRole("heading", { name: "Berikutnya" }) }).locator("li").first();
+    const css = await item.evaluate((el) => ({ border: getComputedStyle(el).borderTopWidth }));
+    expect(css.border).not.toBe("0px");
+    const clamp = await item.locator("p").last().evaluate((el) => getComputedStyle(el).webkitLineClamp);
+    expect(clamp).toBe("1");
+  });
+});
