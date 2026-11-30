@@ -42,7 +42,6 @@ _STOPWORDS_ID = {
     "mikro",
     "kecil",
     "rumahan",
-    "rumah",
 }
 
 
@@ -51,6 +50,16 @@ def _load_cached_vectors():
     import numpy as np
 
     return np.load(VECTORS_PATH)
+
+
+def _alias_hits(description: str, kode: str) -> int:
+    """Number of common-name aliases of a KBLI code that appear in the description."""
+    padded = f" {' '.join(re.findall(r'\w+', description.lower()))} "
+    return sum(
+        1
+        for a in load_kbli_aliases().get(kode, ())
+        if f" {' '.join(re.findall(r'\w+', a))} " in padded
+    )
 
 
 def _lexical_fallback(description: str, entries: list[KbliEntry]) -> list[KbliCandidate]:
@@ -63,9 +72,10 @@ def _lexical_fallback(description: str, entries: list[KbliEntry]) -> list[KbliCa
         entry_tokens = set(re.findall(r"\w+", haystack))
         overlap = len(tokens & entry_tokens)
         title_overlap = len(tokens & set(re.findall(r"\w+", entry.judul.lower())))
-        raw_score = (overlap + 2.5 * title_overlap) / max(len(tokens), 1)
-        score = round(min(max(raw_score, 0.15), 0.99), 2)
-        scored.append((score, entry))
+        raw_score = (overlap + 2.5 * title_overlap + 6 * min(_alias_hits(description, entry.kode), 2)) / max(
+            len(tokens), 1
+        )
+        scored.append((raw_score, entry))
 
     scored.sort(key=lambda item: (item[0], item[1].kode == "10794"), reverse=True)
     return [
@@ -73,7 +83,7 @@ def _lexical_fallback(description: str, entries: list[KbliEntry]) -> list[KbliCa
             kode=entry.kode,
             judul=entry.judul,
             deskripsi=entry.deskripsi,
-            score=score,
+            score=round(min(max(score, 0.15), 0.99), 2),
             risk_tier=entry.default_risk_tier,
         )
         for score, entry in scored[:3]
@@ -97,6 +107,7 @@ def match_kbli(description: str) -> list[KbliCandidate]:
                     sims = vectors @ q / (
                         np.linalg.norm(vectors, axis=1) * max(float(np.linalg.norm(q)), 1e-12)
                     )
+                    sims = sims + np.array([0.15 * min(_alias_hits(description, e.kode), 1) for e in entries])
                     top_idx = sims.argsort()[::-1][:3]
                     return [
                         KbliCandidate(
