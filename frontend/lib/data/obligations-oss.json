@@ -40,7 +40,7 @@
   {
     "obligation_id": "OSS-002",
     "track": "OSS",
-    "title": "Pernyataan SPPL yang menyatu dengan NIB",
+    "title": "Isi pernyataan pengelolaan lingkungan hidup",
     "kbli_scope": [
       "10307",
       "10308",
@@ -78,7 +78,7 @@
   {
     "obligation_id": "OSS-003",
     "track": "OSS",
-    "title": "Pernyataan Mandiri K3L",
+    "title": "Setujui pernyataan mandiri K3L",
     "kbli_scope": [
       "10307",
       "10308",
@@ -116,7 +116,7 @@
   {
     "obligation_id": "OSS-004",
     "track": "OSS",
-    "title": "NIB dan Sertifikat Standar (pernyataan mandiri)",
+    "title": "Urus NIB dan Sertifikat Standar",
     "kbli_scope": [
       "10120",
       "10213",
@@ -145,7 +145,7 @@
   {
     "obligation_id": "OSS-005",
     "track": "OSS",
-    "title": "Isi formulir SPPL di Sistem OSS",
+    "title": "Isi SPPL (pengelolaan lingkungan hidup)",
     "kbli_scope": [
       "10120",
       "10213",
@@ -174,7 +174,7 @@
   {
     "obligation_id": "OSS-006",
     "track": "OSS",
-    "title": "NIB dan Sertifikat Standar belum terverifikasi",
+    "title": "Urus NIB dan Sertifikat Standar (perlu verifikasi)",
     "kbli_scope": [
       "10501",
       "11052",
@@ -196,7 +196,7 @@
   {
     "obligation_id": "OSS-007",
     "track": "OSS",
-    "title": "Verifikasi Sertifikat Standar sebelum beroperasi",
+    "title": "Unggah bukti pemenuhan standar usaha",
     "kbli_scope": [
       "10501",
       "11052",
@@ -218,7 +218,7 @@
   {
     "obligation_id": "OSS-008",
     "track": "OSS",
-    "title": "NIB untuk tahap persiapan usaha",
+    "title": "Urus NIB untuk tahap persiapan usaha",
     "kbli_scope": [
       "10791",
       "11051",
@@ -238,7 +238,7 @@
   {
     "obligation_id": "OSS-009",
     "track": "OSS",
-    "title": "Izin resmi sebelum beroperasi",
+    "title": "Penuhi syarat dan peroleh izin usaha",
     "kbli_scope": [
       "10791",
       "11051",
@@ -258,7 +258,7 @@
   {
     "obligation_id": "OSS-010",
     "track": "OSS",
-    "title": "Pernyataan kesesuaian tata ruang (KKPR)",
+    "title": "Nyatakan kesesuaian lokasi dengan tata ruang",
     "kbli_scope": "ALL",
     "business_scale": [
       "mikro",
@@ -274,7 +274,7 @@
   {
     "obligation_id": "OSS-011",
     "track": "OSS",
-    "title": "Kepesertaan BPJS dan laporan WLKP",
+    "title": "Daftar BPJS Kesehatan dan Ketenagakerjaan",
     "kbli_scope": "ALL",
     "business_scale": [
       "mikro",
@@ -290,7 +290,7 @@
   {
     "obligation_id": "OSS-012",
     "track": "OSS",
-    "title": "Laporan LKPM setiap 6 bulan",
+    "title": "Lapor LKPM setiap 6 bulan",
     "kbli_scope": "ALL",
     "business_scale": [
       "kecil"
@@ -305,7 +305,7 @@
   {
     "obligation_id": "OSS-013",
     "track": "OSS",
-    "title": "Pengecualian LKPM untuk usaha mikro",
+    "title": "Pastikan modal usaha tercatat (maks. Rp1 miliar)",
     "kbli_scope": "ALL",
     "business_scale": [
       "mikro"
@@ -320,7 +320,7 @@
   {
     "obligation_id": "OSS-014",
     "track": "OSS",
-    "title": "Penilaian mandiri standar usaha pariwisata",
+    "title": "Susun penilaian mandiri standar pariwisata",
     "kbli_scope": [
       "56101",
       "56102",
@@ -344,7 +344,7 @@
   {
     "obligation_id": "OSS-015",
     "track": "OSS",
-    "title": "Sertifikat Standar Usaha Restoran",
+    "title": "Unggah penilaian mandiri standar restoran",
     "kbli_scope": [
       "56101"
     ],
@@ -361,7 +361,7 @@
   {
     "obligation_id": "OSS-016",
     "track": "OSS",
-    "title": "Sertifikat Laik Higiene Sanitasi (SLHS)",
+    "title": "Urus Sertifikat Laik Higiene Sanitasi (SLHS)",
     "kbli_scope": [
       "56101",
       "56102",
@@ -383,7 +383,7 @@
   {
     "obligation_id": "OSS-017",
     "track": "OSS",
-    "title": "Standar usaha jasa boga dan SLHS",
+    "title": "Pisahkan dapur jasa boga dan urus SLHS",
     "kbli_scope": [
       "56101",
       "56210",
@@ -403,7 +403,7 @@
   {
     "obligation_id": "OSS-018",
     "track": "OSS",
-    "title": "Penyuluhan keamanan pangan dan label HSP",
+    "title": "Ikut penyuluhan keamanan pangan siap saji",
     "kbli_scope": [
       "56101",
       "56102",
@@ -427,7 +427,7 @@
   {
     "obligation_id": "OSS-019",
     "track": "OSS",
-    "title": "Laporan kegiatan usaha perdagangan",
+    "title": "Lapor kegiatan usaha perdagangan berkala",
     "kbli_scope": [
       "47111",
       "47112",
@@ -454,7 +454,7 @@
   {
     "obligation_id": "OSS-020",
     "track": "OSS",
-    "title": "Ketentuan toko swalayan (minimarket)",
+    "title": "Patuhi aturan toko swalayan (minimarket)",
     "kbli_scope": [
       "47111"
     ],
@@ -472,7 +472,7 @@
   {
     "obligation_id": "OSS-021",
     "track": "OSS",
-    "title": "Izin SIUPMSE untuk perdagangan elektronik",
+    "title": "Urus izin SIUPMSE untuk toko online",
     "kbli_scope": [
       "47901"
     ],
@@ -489,7 +489,7 @@
   {
     "obligation_id": "OSS-022",
     "track": "OSS",
-    "title": "Akun SIINas dan laporan data industri",
+    "title": "Daftar akun SIINas dan lapor industri",
     "kbli_scope": [
       "10307",
       "10308",
@@ -517,7 +517,7 @@
   {
     "obligation_id": "OSS-023",
     "track": "OSS",
-    "title": "SOP produksi pangan sesuai CPPOB",
+    "title": "Susun SOP pengemasan dan pelabelan produk",
     "kbli_scope": [
       "10307",
       "10308",
@@ -545,7 +545,7 @@
   {
     "obligation_id": "OSS-024",
     "track": "OSS",
-    "title": "SIINas, SOP, dan keamanan produksi",
+    "title": "Lapor data industri tiap 6 bulan (SIINas)",
     "kbli_scope": [
       "10120",
       "10213",
@@ -567,7 +567,7 @@
   {
     "obligation_id": "OSS-025",
     "track": "OSS",
-    "title": "Verifikasi persyaratan teknis lewat SIINas",
+    "title": "Unggah persyaratan teknis lewat SIINas",
     "kbli_scope": [
       "10501",
       "11052"
@@ -586,7 +586,7 @@
   {
     "obligation_id": "OSS-026",
     "track": "OSS",
-    "title": "Persyaratan izin industri lewat SIINas",
+    "title": "Unggah persyaratan izin lewat SIINas",
     "kbli_scope": [
       "10791",
       "11051"
@@ -605,7 +605,7 @@
   {
     "obligation_id": "OSS-027",
     "track": "OSS",
-    "title": "SLHS Depot Air Minum",
+    "title": "Urus SLHS Depot Air Minum",
     "kbli_scope": [
       "11052"
     ],
@@ -623,7 +623,7 @@
   {
     "obligation_id": "OSS-028",
     "track": "OSS",
-    "title": "Izin CPPOB dan izin edar BPOM MD",
+    "title": "Urus izin CPPOB pangan olahan",
     "kbli_scope": [
       "10120",
       "10213",

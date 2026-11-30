@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import re
 from pathlib import Path
 
 from app.services.kbli import load_kbli_catalog
@@ -70,6 +71,11 @@ def test_all_obligation_rows_follow_data_readme_rules():
                 assert risk_tier in VALID_RISK_TIERS, f"Invalid OSS risk_tier in {oid}: {risk_tier}"
             else:
                 assert risk_tier == "", f"Non-OSS row {oid} must leave risk_tier blank"
+
+            title = row["title"].strip()
+            assert title, f"Blank title in {oid}"
+            assert len(title) <= 60, f"Title too long in {oid}: {title!r}"
+            assert not re.search(r"\b(OSS|PIRT|HALAL|SPT)-\d{3}\b", title), f"ID in title of {oid}"
 
             assert row["requirement_text"].strip(), f"Blank requirement_text in {oid}"
             assert row["issuing_agency"].strip(), f"Blank issuing_agency in {oid}"

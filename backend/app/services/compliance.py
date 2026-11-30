@@ -353,12 +353,11 @@ def _apply_synthesized_map(
     for item in items:
         override = synthesized.get(item.obligation_id)
         if isinstance(override, dict):
-            new_title = str(override.get("title") or "").strip()
             new_req = str(override.get("requirement_text") or "").strip()
             enriched.append(
                 item.model_copy(
                     update={
-                        "title": new_title[:90] if new_title else item.title,
+                        "title": item.title,
                         "requirement_text": new_req
                         if new_req
                         else item.requirement_text,
@@ -406,10 +405,10 @@ def _synthesize_checklist_items(
         "ATURAN KETAT:\n"
         "1. HANYA gunakan fakta dari daftar kewajiban dan kutipan regulasi yang diberikan.\n"
         "2. DILARANG menambah kewajiban baru, menghapus obligation_id, atau mengarang pasal/tautan.\n"
-        "3. Untuk setiap obligation_id, buat 'title' singkat (maksimal 70 karakter) dan "
-        "'requirement_text' ringkas (1-2 kalimat lugas) dalam Bahasa Indonesia.\n"
+        "3. Untuk setiap obligation_id, buat 'requirement_text' ringkas (1-2 kalimat lugas) "
+        "dalam Bahasa Indonesia. Judul sudah tersedia dan tidak perlu dibuat.\n"
         "4. Balas HANYA dengan JSON valid berbentuk: "
-        '{"items": {"OSS-001": {"title": "...", "requirement_text": "..."}, ...}}.'
+        '{"items": {"OSS-001": {"requirement_text": "..."}, ...}}.'
     )
 
     obligations_payload = [
@@ -455,7 +454,6 @@ def _synthesize_checklist_items(
     for ob_id, val in parsed["items"].items():
         if ob_id in valid_ids and isinstance(val, dict):
             synthesized_map[ob_id] = {
-                "title": str(val.get("title") or "").strip(),
                 "requirement_text": str(val.get("requirement_text") or "").strip(),
             }
 
@@ -501,6 +499,7 @@ def generate_checklist(
             raw_rows.append(
                 {
                     "obligation_id": r.obligation_id,
+                    "title": r.title,
                     "track": r.track,
                     "kbli_scope": r.kbli_scope,
                     "business_scale": r.business_scale,
@@ -551,7 +550,7 @@ def generate_checklist(
         item = ChecklistItem(
             obligation_id=obligation_id,
             track=track,
-            title=_derive_title(obligation_id, track, req_text),
+            title=(str(r.get("title") or "").strip() or _derive_title(obligation_id, track, req_text)),
             requirement_text=req_text,
             issuing_agency=str(r.get("issuing_agency") or ""),
             citation=article,

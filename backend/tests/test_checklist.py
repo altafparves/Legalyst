@@ -200,7 +200,7 @@ def test_checklist_grounded_llm_synthesis_and_ttl_cache(monkeypatch: pytest.Monk
     assert "HALLUCINATED-999" not in ids1
 
     oss_001 = next(i for i in items1 if i["obligation_id"] == "OSS-001")
-    assert oss_001["title"] == "Daftar NIB Gratis di OSS-RBA"
+    assert oss_001["title"] == "Daftar NIB di Sistem OSS-RBA"  # corpus title wins over LLM title
     assert "portal OSS" in oss_001["requirement_text"]
     assert "PP No. 5 Tahun 2021" in oss_001["source_article"]
     assert oss_001["source_url"].startswith("https://")
@@ -245,7 +245,7 @@ def test_llm_fallback_chain_gemini_429_to_secondary_model(monkeypatch: pytest.Mo
     assert res.status_code == 200
     assert called_models == ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
     oss_001 = next(i for i in res.json()["obligations"] if i["obligation_id"] == "OSS-001")
-    assert oss_001["title"] == "NIB via Flash-Lite Fallback"
+    assert oss_001["title"] == "Daftar NIB di Sistem OSS-RBA"
 
 
 def test_llm_openrouter_provider_and_gemini_fallback(monkeypatch: pytest.MonkeyPatch):
@@ -283,7 +283,7 @@ def test_llm_openrouter_provider_and_gemini_fallback(monkeypatch: pytest.MonkeyP
     )
     assert res.status_code == 200
     oss_001 = next(i for i in res.json()["obligations"] if i["obligation_id"] == "OSS-001")
-    assert oss_001["title"] == "NIB via OpenRouter"
+    assert oss_001["title"] == "Daftar NIB di Sistem OSS-RBA"
 
 
 def test_llm_total_failure_falls_back_deterministically_without_500(
@@ -309,3 +309,37 @@ def test_llm_total_failure_falls_back_deterministically_without_500(
     oss_001 = next(i for i in res.json()["obligations"] if i["obligation_id"] == "OSS-001")
     assert "Nomor Induk Berusaha" in oss_001["requirement_text"]
 
+
+
+def test_checklist_titles_come_from_corpus():
+    res = client.post("/api/v1/compliance/checklist", json={"kbli": "56101", "business_scale": "mikro"})
+    assert res.status_code == 200
+    items = {i["obligation_id"]: i for i in res.json()["obligations"]}
+    assert items["OSS-004"]["title"] == "Urus NIB dan Sertifikat Standar"
+    assert items["HALAL-001"]["title"] == "Pastikan produk bersertifikat halal"
+    assert not any(i["title"].startswith("Kewajiban ") for i in items.values())
+
+
+def test_checklist_title_falls_back_when_db_title_null():
+    from tests.test_auth import TestingSessionLocal
+
+    with TestingSessionLocal() as db:
+        db.add(
+            Obligation(
+                obligation_id="OSS-901",
+                track="OSS",
+                kbli_scope="ALL",
+                business_scale="mikro",
+                risk_tier="rendah",
+                requirement_text="Lakukan sesuatu yang sangat panjang dan berbelit-belit sehingga melebihi batas tujuh puluh lima karakter pertama.",
+                issuing_agency="BKPM",
+                source_url="https://example.go.id/x",
+                source_article="Pasal 1",
+                title=None,
+            )
+        )
+        db.commit()
+    res = client.post("/api/v1/compliance/checklist", json={"kbli": "10794", "business_scale": "mikro"})
+    assert res.status_code == 200
+    item = next(i for i in res.json()["obligations"] if i["obligation_id"] == "OSS-901")
+    assert item["title"]
