@@ -47,8 +47,9 @@ export function Nav() {
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                  "flex min-h-12 items-center rounded-md px-3 text-xs font-semibold transition-colors lg:min-h-8",
                   isActive
                     ? "bg-secondary text-secondary-foreground"
                     : "text-muted-foreground hover:bg-secondary hover:text-secondary-foreground"
@@ -67,7 +68,7 @@ export function Nav() {
               variant="outline"
               size="sm"
               onClick={handleLogout}
-              className="h-12 gap-1.5 px-4 md:h-8 md:px-3"
+              className="h-12 gap-1.5 px-4 lg:h-8 lg:px-3"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden />
               <span>Keluar</span>
@@ -79,14 +80,14 @@ export function Nav() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "h-12 px-4 md:h-8 md:px-3",
+                  className: "h-12 px-4 lg:h-8 lg:px-3",
                 })}
               >
                 Masuk
               </Link>
               <Link
                 href="/register"
-                className={buttonVariants({ size: "sm", className: "h-12 px-4 md:h-8 md:px-3" })}
+                className={buttonVariants({ size: "sm", className: "h-12 px-4 lg:h-8 lg:px-3" })}
               >
                 Daftar
               </Link>

@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { Loader2, Search, X } from "lucide-react";
 
 import { RISK_LABEL, searchKbli, type KbliCandidate } from "@/lib/profiler";
+import { apiErrorMessage } from "@/lib/api";
 
 type Props = {
   onSelect: (candidate: KbliCandidate) => void;
@@ -28,10 +29,10 @@ export function KbliManualSearch({ onSelect, onClose }: Props) {
       try {
         const found = await searchKbli(query);
         if (!cancelled) setResults(found);
-      } catch {
+      } catch (err) {
         if (!cancelled) {
           setResults([]);
-          setError("Gagal mencari kode KBLI. Coba lagi.");
+          setError(apiErrorMessage(err, "mencari kode KBLI"));
         }
       } finally {
         if (!cancelled) setLoading(false);

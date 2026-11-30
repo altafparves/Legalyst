@@ -23,7 +23,8 @@ export function ComplianceStepper({ currentStep }: StepperProps) {
             <div key={item.step} className="flex items-center gap-1.5 sm:gap-2">
               <Link
                 href={item.href}
-                className={`flex min-h-12 items-center gap-1.5 font-medium transition-colors ${
+                aria-current={isActive ? "step" : undefined}
+                className={`flex min-h-12 min-w-12 items-center justify-center gap-1.5 font-medium transition-colors ${
                   isActive
                     ? "text-primary font-bold"
                     : isDone
@@ -32,6 +33,7 @@ export function ComplianceStepper({ currentStep }: StepperProps) {
                 }`}
               >
                 <span
+                  aria-hidden
                   className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                     isActive
                       ? "bg-primary text-primary-foreground shadow-xs"
@@ -42,11 +44,10 @@ export function ComplianceStepper({ currentStep }: StepperProps) {
                 >
                   {isDone ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : item.step}
                 </span>
-                <span className="hidden xs:inline sm:inline">{item.label}</span>
-                <span className="xs:hidden sm:hidden">{item.step}</span>
+                <span className="sr-only sm:not-sr-only">{item.label}</span>
               </Link>
               {idx < steps.length - 1 && (
-                <span className="text-muted-foreground/40 mx-1 sm:mx-2 font-light">→</span>
+                <span aria-hidden className="text-muted-foreground/40 mx-1 sm:mx-2 font-light">→</span>
               )}
             </div>
           );

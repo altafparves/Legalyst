@@ -37,6 +37,7 @@ export function BottomNav() {
             <Link
               key={tab.href}
               href={tab.href}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
                 "flex min-h-12 flex-1 flex-col items-center justify-center py-1 text-xs font-medium transition-colors",
                 isActive
@@ -44,7 +45,7 @@ export function BottomNav() {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Icon className={cn("h-5 w-5 mb-1", isActive ? "stroke-[2.5]" : "stroke-[1.75]")} />
+              <Icon aria-hidden className={cn("h-5 w-5 mb-1", isActive ? "stroke-[2.5]" : "stroke-[1.75]")} />
               <span>{tab.label}</span>
             </Link>
           );
