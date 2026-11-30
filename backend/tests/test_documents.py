@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import io
+import re
+import zlib
 from unittest.mock import MagicMock
 import zipfile
 
@@ -196,3 +198,34 @@ def test_supabase_storage_upload_and_graceful_fallback(monkeypatch: pytest.Monke
     for doc in fallback_res.json()["documents"]:
         assert doc["file_url"].startswith("/api/v1/documents/download/")
 
+
+
+def _pdf_text(pdf_bytes: bytes) -> str:
+    """Concatenate text-showing operands from all FlateDecode content streams."""
+    out = []
+    for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", pdf_bytes, re.S):
+        try:
+            data = zlib.decompress(m.group(1))
+        except zlib.error:
+            continue
+        out.extend(re.findall(rb"\((.*?)\)\s*Tj", data))
+    return b"\n".join(out).decode("latin-1")
+
+
+@pytest.mark.parametrize("location,expected", [("Sleman, DI Yogyakarta", "Sleman, DI Yogyakarta"), (None, "-")])
+def test_pdf_prints_business_location_row(location, expected):
+    profile = BusinessProfile(
+        id=1,
+        user_id=1,
+        business_name="Keripik Pisang Bu Siti",
+        description="Produksi keripik pisang skala mikro rumahan.",
+        kbli_code="10794",
+        business_scale="mikro",
+        risk_tier="rendah",
+        location=location,
+    )
+    for doc_type in DOCUMENT_CATALOG:
+        text = _pdf_text(render_document_pdf_bytes(doc_type=doc_type, profile=profile, kbli_title="Keripik"))
+        assert "Nama Usaha" in text
+        assert "Lokasi Usaha" in text
+        assert f": {expected}" in text
