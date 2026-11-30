@@ -81,6 +81,10 @@ test.describe("dashboard checklist", () => {
       return s.maskImage || s.webkitMaskImage;
     });
     expect(mask).not.toBe("none");
+    const li = page.locator("main ul > li").first();
+    const badge = (await li.getByRole("button", { name: /PP No\./ }).boundingBox())!;
+    const done = (await li.getByRole("button", { name: /Tandai selesai/ }).boundingBox())!;
+    expect(done.y - (badge.y + badge.height), "gap between citation badge and buttons").toBeGreaterThanOrEqual(8);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const nav = (await page.getByRole("navigation", { name: "Menu utama" }).boundingBox())!;
     const btn = (await page.getByRole("link", { name: /Generate Dokumen/ }).boundingBox())!;

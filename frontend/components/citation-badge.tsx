@@ -8,7 +8,7 @@ export function CitationBadge({ citation, onClick }: { citation: string; onClick
       type="button"
       onClick={onClick}
       aria-label={`Dasar hukum: ${citation}`}
-      className="-my-sm flex min-h-11 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-accent"
+      className="flex min-h-11 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-accent"
     >
       {chip}
     </button>
