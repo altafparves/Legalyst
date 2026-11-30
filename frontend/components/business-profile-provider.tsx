@@ -9,19 +9,10 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { apiFetch } from "@/lib/api";
+import { fetchBusinessProfile, type BusinessProfile } from "@/lib/business-profile";
 import { useAuthToken } from "@/lib/token";
 
-/** KBLI yang dipilih di Screen 1. Bentuknya cocok dengan KbliCandidate dari profiler. */
-export type SelectedKbli = {
-  code: string;
-  title: string;
-};
-
-export type BusinessProfile = {
-  description: string;
-  kbli: SelectedKbli;
-};
+export type { BusinessProfile, SelectedKbli } from "@/lib/business-profile";
 
 type BusinessProfileContextValue = {
   profile: BusinessProfile | null;
@@ -77,12 +68,6 @@ const BusinessProfileContext = createContext<BusinessProfileContextValue | null>
 
 const apiConfigured = Boolean(process.env.NEXT_PUBLIC_API_BASE_URL);
 
-type BackendProfile = {
-  description: string;
-  kbli_code: string;
-  kbli_title: string;
-};
-
 export function BusinessProfileProvider({ children }: { children: React.ReactNode }) {
   const raw = useSyncExternalStore(subscribe, readRaw, () => SERVER_SNAPSHOT);
   const profile = useMemo(() => parse(raw), [raw]);
@@ -96,15 +81,9 @@ export function BusinessProfileProvider({ children }: { children: React.ReactNod
   useEffect(() => {
     if (!apiConfigured || !hydrated || !authHydrated || !token || profile) return;
     let cancelled = false;
-    apiFetch<BackendProfile>("/api/v1/business-profile")
+    fetchBusinessProfile()
       .then((data) => {
-        if (cancelled || !data.kbli_code) return;
-        writeRaw(
-          JSON.stringify({
-            description: data.description,
-            kbli: { code: data.kbli_code, title: data.kbli_title },
-          }),
-        );
+        if (!cancelled && data) writeRaw(JSON.stringify(data));
       })
       .catch(() => {
         // 404 (no saved profile yet) or transient error; user can still fill /onboarding

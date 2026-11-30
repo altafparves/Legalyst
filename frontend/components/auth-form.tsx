@@ -102,7 +102,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         email: values.email.trim(),
         password: values.password,
       });
-      router.push("/onboarding");
+      router.push("/");
     } catch (error) {
       setServerError(authErrorMessage(mode, error));
       setPending(false);

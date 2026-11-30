@@ -84,6 +84,8 @@ test("protected pages redirect to login without a session", async ({ page }) => 
   await mockApi(page);
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login/);
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/login/);
 });
 
 test("login -> onboarding -> dashboard -> documents", async ({ page }) => {
@@ -94,6 +96,9 @@ test("login -> onboarding -> dashboard -> documents", async ({ page }) => {
   await page.getByLabel(/^Kata sandi$/i).fill("rahasia123");
   await page.locator('form button[type="submit"]').click();
 
+  // Login lands on "/" (T11); S05 will route profile-less users on to onboarding.
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/onboarding");
   await expect(page).toHaveURL(/\/onboarding/);
   await expectNoHorizontalScroll(page);
   await page
