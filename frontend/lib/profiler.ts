@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api";
+import { ApiError, apiFetch } from "@/lib/api";
 
 /** Empat tingkat risiko resmi OSS-RBA (PP 28/2025). */
 export type RiskLevel = "rendah" | "menengah rendah" | "menengah tinggi" | "tinggi";
@@ -178,20 +178,77 @@ const apiConfigured = Boolean(process.env.NEXT_PUBLIC_API_BASE_URL);
  * Bila tidak, memakai stub lokal yang sadar kata kunci (tanpa fetch) agar UI
  * bisa diuji tanpa backend. Halaman hanya bergantung pada signature ini.
  */
+/** Bentuk kandidat dari backend (`KbliCandidate` di backend/app/schemas.py). */
+type BackendCandidate = {
+  kode: string;
+  judul: string;
+  deskripsi: string;
+  score: number;
+  risk_tier?: RiskLevel;
+};
+
+function toCandidate(item: BackendCandidate): KbliCandidate {
+  return {
+    code: item.kode,
+    title: item.judul,
+    description: item.deskripsi,
+    confidence: item.score,
+    risk: item.risk_tier ?? "rendah",
+  };
+}
+
 export async function matchKbli(description: string): Promise<MatchKbliResult> {
   if (apiConfigured) {
-    return apiFetch<MatchKbliResult>("/api/v1/profiler/match", {
+    const data = await apiFetch<{ candidates: BackendCandidate[] }>("/api/v1/profiler/match", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ description }),
     });
+    return { candidates: data.candidates.map(toCandidate) };
   }
 
   await new Promise((resolve) => setTimeout(resolve, 900));
   return { candidates: pickScenario(description).candidates };
 }
 
+type CatalogRow = Omit<KbliCandidate, "confidence">;
+
+/**
+ * Pencarian manual KBLI (FR 3) berdasarkan awalan kode atau kata kunci.
+ *
+ * Dengan API: GET /api/v1/kbli. Tanpa API: memakai katalog KBLI 2025 lokal
+ * (dimuat malas agar tidak membebani bundle awal).
+ */
+export async function searchKbli(query: string, limit = 20): Promise<KbliCandidate[]> {
+  const q = query.trim();
+  if (apiConfigured) {
+    const params = new URLSearchParams({ q, limit: String(limit) });
+    const data = await apiFetch<BackendCandidate[]>(`/api/v1/kbli?${params}`);
+    return data.map(toCandidate);
+  }
+
+  const catalog = (await import("@/lib/data/kbli-2025.json")).default as CatalogRow[];
+  const lower = q.toLowerCase();
+  const tokens = lower.split(/\s+/).filter(Boolean);
+  const matched = catalog.filter((row) => {
+    if (!lower) return true;
+    if (/^\d+$/.test(lower)) return row.code.startsWith(lower);
+    const haystack = `${row.title} ${row.description}`.toLowerCase();
+    return tokens.every((token) => haystack.includes(token));
+  });
+  return matched.slice(0, limit).map((row) => ({ ...row, confidence: 1 }));
+}
+
 export function matchErrorMessage(error: unknown): string {
-  void error;
+  if (error instanceof ApiError) {
+    if (error.status === 422) {
+      return "Deskripsi usaha belum valid. Tulis minimal 10 kata dan maksimal 1000 karakter.";
+    }
+    if (error.status >= 500) {
+      return "Server sedang bermasalah. Coba lagi sebentar lagi.";
+    }
+  } else if (error instanceof TypeError) {
+    return "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.";
+  }
   return "Gagal menganalisis deskripsi usaha. Coba lagi sebentar lagi.";
 }

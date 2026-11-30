@@ -1,6 +1,6 @@
 """FastAPI v1 OpenAPI contract routers for Profiler, Compliance Checklist, RAG Chat & Documents (#83, #77)."""
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
@@ -16,6 +16,7 @@ from app.schemas import (
     DocumentGenerateRequest,
     DocumentListResponse,
     DocumentTypeLiteral,
+    KbliCandidate,
     ProfilerMatchRequest,
     ProfilerMatchResponse,
 )
@@ -28,7 +29,7 @@ from app.services.documents import (
     render_document_pdf_bytes,
 )
 from app.services.kbli import get_kbli_entry
-from app.services.profiler import match_kbli
+from app.services.profiler import match_kbli, search_kbli
 
 optional_oauth2 = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
 
@@ -62,6 +63,19 @@ def profiler_match(payload: ProfilerMatchRequest) -> ProfilerMatchResponse:
     """Return Top-3 KBLI 2025 candidates with confidence scores and risk tiers (FR 2)."""
     candidates = match_kbli(payload.description)
     return ProfilerMatchResponse(candidates=candidates, kbli_version="2025")
+
+
+@router.get(
+    "/kbli",
+    response_model=list[KbliCandidate],
+    tags=["profiler"],
+)
+def kbli_search(
+    q: str = Query(default="", max_length=100, description="5-digit code prefix or keyword."),
+    limit: int = Query(default=20, ge=1, le=50),
+) -> list[KbliCandidate]:
+    """Search the KBLI 2025 codebook for the manual override flow (FR 3)."""
+    return search_kbli(q, limit)
 
 
 # ---------------------------------------------------------------------------
