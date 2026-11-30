@@ -6,6 +6,7 @@ and Frontend Screen 1 (`/onboarding`, #67).
 
 from __future__ import annotations
 
+import csv
 from functools import lru_cache
 import re
 from pathlib import Path
@@ -16,6 +17,7 @@ from app.services.kbli import KbliEntry, load_kbli_catalog
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 VECTORS_PATH = REPO_ROOT / "data" / "kbli_vectors.npy"
+ALIASES_PATH = REPO_ROOT / "data" / "kbli_aliases.csv"
 
 _STOPWORDS_ID = {
     "saya",
@@ -113,37 +115,70 @@ def match_kbli(description: str) -> list[KbliCandidate]:
 
 
 
+@lru_cache(maxsize=1)
+def load_kbli_aliases() -> dict[str, tuple[str, ...]]:
+    """Common names per KBLI code from data/kbli_aliases.csv (lowercase)."""
+    aliases: dict[str, list[str]] = {}
+    if ALIASES_PATH.exists():
+        with open(ALIASES_PATH, encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                kode, alias = row["kode"].strip(), row["alias"].strip().lower()
+                if kode and alias:
+                    aliases.setdefault(kode, []).append(alias)
+    return {k: tuple(v) for k, v in aliases.items()}
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"\w+", text.lower())
+
+
+def _relevance(tokens: list[str], entry: KbliEntry) -> int:
+    """3 = phrase in alias/title, 2 = all tokens in alias+title, 1 = all tokens in description, 0 = no match."""
+    phrase = " ".join(tokens)
+    alias_texts = [" ".join(_words(a)) for a in load_kbli_aliases().get(entry.kode, ())]
+    title_text = " ".join(_words(entry.judul))
+    if any(f" {phrase} " in f" {t} " for t in [title_text, *alias_texts]):
+        return 3
+    head_words = set(_words(entry.judul)).union(*(set(_words(a)) for a in alias_texts))
+    if all(t in head_words for t in tokens):
+        return 2
+    if all(t in set(_words(entry.deskripsi)) | head_words for t in tokens):
+        return 1
+    return 0
+
+
 def search_kbli(query: str, limit: int = 20) -> list[KbliCandidate]:
     """Search the KBLI 2025 codebook by code prefix or keyword (manual override, FR 3).
 
-    Digit queries match code prefixes. Text queries require every token to appear in
-    the title or description; title hits rank first. Empty queries return the first
-    entries by code so the UI can show an initial list.
+    Digit queries match code prefixes. Text queries are ranked by relevance (phrase or all tokens
+    in title/aliases first, then description); the code only breaks ties. Empty queries return the
+    first entries by code so the UI can show an initial list.
     """
     q = query.strip().lower()
     entries = sorted(load_kbli_catalog().values(), key=lambda e: e.kode)
+    scores: dict[str, float] = {}
 
     if not q:
         matched = entries
     elif q.isdigit():
         matched = [e for e in entries if e.kode.startswith(q)]
     else:
-        tokens = re.findall(r"\w+", q)
+        tokens = _words(q)
         ranked: list[tuple[int, KbliEntry]] = []
         for entry in entries:
-            title = entry.judul.lower()
-            haystack = f"{title} {entry.deskripsi.lower()}"
-            if tokens and all(t in haystack for t in tokens):
-                ranked.append((sum(t in title for t in tokens), entry))
+            rel = _relevance(tokens, entry) if tokens else 0
+            if rel:
+                ranked.append((rel, entry))
         ranked.sort(key=lambda item: (-item[0], item[1].kode))
         matched = [entry for _, entry in ranked]
+        scores = {entry.kode: round(rel / 3, 2) for rel, entry in ranked}
 
     return [
         KbliCandidate(
             kode=e.kode,
             judul=e.judul,
             deskripsi=e.deskripsi,
-            score=1.0,
+            score=scores.get(e.kode, 1.0),
             risk_tier=e.default_risk_tier,
         )
         for e in matched[:limit]
