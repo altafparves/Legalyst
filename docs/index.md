@@ -56,7 +56,7 @@ Mobile-first low-fidelity wireframes for the core screens, covering the primary 
 
 ## Final Screens (High-Fidelity)
 
-Captured from the production build at 390 px (phone) with persona A from the [demo script](demo-script.md): a home producer of banana and cassava chips.
+Captured from the production build at 390 px (phone) after the Figma redesign, with persona A from the [demo script](demo-script.md): a home producer of banana and cassava chips. The build runs in demo mode, so documents are labelled "Contoh".
 
 | Screen 1: Smart Onboarding (`/onboarding`) | Screen 2: Compliance Wizard (`/dashboard`) | Screen 3: Draft Documents (`/documents`) |
 |:-:|:-:|:-:|
