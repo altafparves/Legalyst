@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { apiErrorMessage } from "@/lib/api";
 import { MIN_QUESTION_LENGTH, askQuestion, type ChatAnswer } from "@/lib/chat";
+import { formatAnswer, groupCitations } from "@/lib/chat-format";
 
 export function ChatAsk() {
   const { profile } = useBusinessProfile();
@@ -17,6 +18,7 @@ export function ChatAsk() {
   const [error, setError] = useState("");
   const [result, setResult] = useState<ChatAnswer | null>(null);
   const tooShort = question.trim().length < MIN_QUESTION_LENGTH;
+  const sources = result ? groupCitations(result.citations.filter((c) => c.source_url)) : [];
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -58,19 +60,33 @@ export function ChatAsk() {
 
       {result && (
         <section aria-label="Jawaban" className="space-y-lg">
-          <p className="whitespace-pre-line text-body-1">{result.answer}</p>
-          {result.citations.length > 0 && (
+          <div className="space-y-md text-body-1">
+            {formatAnswer(result.answer).map((block, i) =>
+              block.type === "ul" ? (
+                <ul key={i} className="list-disc space-y-sm pl-xl">
+                  {block.items.map((item, j) => (
+                    <li key={j}>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p key={i}>{block.text}</p>
+              ),
+            )}
+          </div>
+          {sources.length > 0 && (
             <div className="space-y-sm">
               <h2 className="text-h3">Dasar hukum</h2>
-              <ul className="divide-y divide-border-subtle">
-                {result.citations.map((c) => (
-                  <li key={c.obligation_id} className="space-y-xs py-md">
-                    <p className="text-body-2">{c.source_article}</p>
-                    {c.source_url && (
-                      <a href={c.source_url} target="_blank" rel="noreferrer" className="text-body-2-semibold underline">
-                        Buka sumber resmi<span className="sr-only"> (tab baru)</span>
-                      </a>
-                    )}
+              <ul className="space-y-md">
+                {sources.map((g) => (
+                  <li key={g.url} className="space-y-xs rounded-lg border border-border-subtle bg-bg-surface p-lg">
+                    {g.articles.map((a) => (
+                      <p key={a} className="text-body-2">
+                        {a}
+                      </p>
+                    ))}
+                    <a href={g.url} target="_blank" rel="noreferrer" className="inline-block text-body-2-semibold underline">
+                      Buka sumber resmi<span className="sr-only"> (tab baru)</span>
+                    </a>
                   </li>
                 ))}
               </ul>

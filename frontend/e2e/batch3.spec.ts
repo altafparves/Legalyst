@@ -111,3 +111,36 @@ test.describe("legal sheet", () => {
     await expect(sheet).toBeHidden();
   });
 });
+
+test.describe("chat answer", () => {
+  test("renders clean lists, groups sources and shows one disclaimer", async ({ page }) => {
+    await session(page);
+    await page.route(`${API}/**`, (route) =>
+      json(route, {
+        answer: "Untuk KBLI 56101, yang perlu diurus:\n- **Perizinan usaha**: NIB dan Sertifikat Standar\n- Sertifikasi halal\n\nPastikan SLHS terbit.",
+        citations: [
+          { obligation_id: "OSS-004", source_article: "PP No. 28 Tahun 2025 Pasal 131", source_url: "https://peraturan.bpk.go.id/a" },
+          { obligation_id: "HALAL-001", source_article: "UU No. 33 Tahun 2014", source_url: "https://peraturan.bpk.go.id/b" },
+          { obligation_id: "HALAL-002", source_article: "PP No. 42 Tahun 2024", source_url: "https://peraturan.bpk.go.id/b" },
+        ],
+        disclaimer: "Informasi ini adalah panduan awal berbasis regulasi resmi dan bukan nasihat hukum.",
+      }),
+    );
+    await page.goto("/tanya");
+    await page.locator("#question").fill("apa saja izin warung makan nasi padang");
+    await page.getByRole("button", { name: "Tanya" }).click();
+    const answer = page.getByRole("region", { name: "Jawaban" });
+    await expect(answer.getByText("Pastikan SLHS terbit.")).toBeVisible();
+    await expect(answer).not.toContainText("**");
+    await expect(answer.locator("li")).toHaveCount(2 + 2); // 2 answer bullets + 2 source groups
+    await expect(answer.getByRole("link", { name: /Buka sumber resmi/ })).toHaveCount(2);
+    await expect(answer).toContainText("UU No. 33 Tahun 2014");
+    await expect(answer).toContainText("PP No. 42 Tahun 2024");
+    await expect(page.getByText(/panduan umum, bukan nasihat hukum/)).toHaveCount(0);
+    await expect(page.getByText(/panduan awal berbasis regulasi resmi/)).toHaveCount(1);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const nav = (await page.getByRole("navigation", { name: "Menu utama" }).boundingBox())!;
+    const last = (await page.locator("main p").last().boundingBox())!;
+    expect(last.y + last.height).toBeLessThanOrEqual(nav.y);
+  });
+});
