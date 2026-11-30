@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, Loader2, Search, Sparkles } from "lucide-react";
 
+import { KbliManualSearch } from "@/components/kbli-manual-search";
 import { useBusinessProfile } from "@/components/business-profile-provider";
 import { cn } from "@/lib/utils";
 import {
@@ -55,8 +56,16 @@ export function BusinessProfiler() {
   const [candidates, setCandidates] = useState<KbliCandidate[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [activeChip, setActiveChip] = useState<string | null>(null);
+  const [manual, setManual] = useState<KbliCandidate | null>(null);
+  const [manualOpen, setManualOpen] = useState(false);
 
   const wordCount = countWords(description);
+  // Pilihan manual (FR 3) tampil paling atas; duplikat dari hasil AI dibuang.
+  const shown = candidates
+    ? manual
+      ? [manual, ...candidates.filter((candidate) => candidate.code !== manual.code)]
+      : candidates
+    : null;
 
   function updateDescription(value: string, chip: string | null = null) {
     setDescription(value);
@@ -79,6 +88,8 @@ export function BusinessProfiler() {
     try {
       const result = await matchKbli(description.trim());
       setCandidates(result.candidates);
+      setManual(null);
+      setManualOpen(false);
       setSelected(result.candidates[0]?.code ?? null);
     } catch (error) {
       setCandidates(null);
@@ -89,8 +100,14 @@ export function BusinessProfiler() {
     }
   }
 
+  function handleManualSelect(candidate: KbliCandidate) {
+    setManual(candidate);
+    setSelected(candidate.code);
+    setManualOpen(false);
+  }
+
   function handleUseKbli() {
-    const chosen = candidates?.find((candidate) => candidate.code === selected);
+    const chosen = shown?.find((candidate) => candidate.code === selected);
     if (!chosen) return;
     setProfile({
       description: description.trim(),
@@ -182,7 +199,7 @@ export function BusinessProfiler() {
         </p>
       </form>
 
-      {candidates && (
+      {candidates && shown && (
         <section className="space-y-3" aria-live="polite">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-bold text-foreground">
@@ -194,8 +211,10 @@ export function BusinessProfiler() {
           </div>
 
           <div role="radiogroup" aria-label="Kandidat kode KBLI" className="space-y-3">
-            {candidates.map((candidate, index) => {
+            {shown.map((candidate, index) => {
               const isSelected = selected === candidate.code;
+              const isManual = candidate.code === manual?.code;
+              const isTop = index === 0 && !isManual;
               const percent = Math.round(candidate.confidence * 100);
 
               return (
@@ -216,18 +235,24 @@ export function BusinessProfiler() {
                   />
                   <div className="min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold",
-                          index === 0
-                            ? "border border-emerald-300 bg-emerald-100 text-emerald-800"
-                            : "bg-muted text-muted-foreground",
-                        )}
-                      >
-                        {index === 0 && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />}
-                        Kecocokan {percent}%{index === 0 && percent >= 85 && " (Sangat Cocok)"}
-                      </span>
-                      {index === 0 && (
+                      {isManual ? (
+                        <span className="rounded bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
+                          Pilihan Manual
+                        </span>
+                      ) : (
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold",
+                            isTop
+                              ? "border border-emerald-300 bg-emerald-100 text-emerald-800"
+                              : "bg-muted text-muted-foreground",
+                          )}
+                        >
+                          {isTop && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />}
+                          Kecocokan {percent}%{isTop && percent >= 85 && " (Sangat Cocok)"}
+                        </span>
+                      )}
+                      {isTop && (
                         <span className="rounded bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
                           Pilihan Utama
                         </span>
@@ -236,15 +261,13 @@ export function BusinessProfiler() {
                     <span
                       className={cn(
                         "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
-                        index === 0
-                          ? "border-blue-200 bg-blue-50 text-blue-700"
-                          : RISK_STYLE[candidate.risk].badge,
+                        isTop ? "border-blue-200 bg-blue-50 text-blue-700" : RISK_STYLE[candidate.risk].badge,
                       )}
                     >
                       <span
                         className={cn(
                           "h-2 w-2 rounded-full",
-                          index === 0 ? "bg-blue-600" : RISK_STYLE[candidate.risk].dot,
+                          isTop ? "bg-blue-600" : RISK_STYLE[candidate.risk].dot,
                         )}
                         aria-hidden
                       />
@@ -272,10 +295,23 @@ export function BusinessProfiler() {
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
           </button>
 
-          <p className="flex items-start gap-2 rounded-lg border border-border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
-            <Search className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span>Kode KBLI tidak pas? Cari manual dengan nomor atau kata kunci.</span>
-          </p>
+          {manualOpen ? (
+            <KbliManualSearch onSelect={handleManualSelect} onClose={() => setManualOpen(false)} />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setManualOpen(true)}
+              className="flex min-h-12 w-full items-start gap-2 rounded-lg border border-border bg-muted/40 p-3 text-left text-xs leading-relaxed text-muted-foreground transition-colors hover:border-primary/40 hover:bg-muted"
+            >
+              <Search className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              <span>
+                Kode KBLI tidak pas?{" "}
+                <span className="font-semibold text-primary">
+                  Cari manual dengan nomor atau kata kunci.
+                </span>
+              </span>
+            </button>
+          )}
         </section>
       )}
     </>

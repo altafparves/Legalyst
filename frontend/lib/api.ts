@@ -22,9 +22,16 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   const response = await fetch(getApiUrl(path), init);
 
   if (!response.ok) {
+    let detail = "";
+    try {
+      const body = (await response.json()) as { detail?: unknown };
+      if (typeof body.detail === "string") detail = `: ${body.detail}`;
+    } catch {
+      // non-JSON error body; keep the generic message
+    }
     throw new ApiError(
       response.status,
-      `API request failed with status ${response.status}`,
+      `API request failed with status ${response.status}${detail}`,
     );
   }
 

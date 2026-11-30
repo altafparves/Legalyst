@@ -110,3 +110,41 @@ def match_kbli(description: str) -> list[KbliCandidate]:
                 pass
 
     return _lexical_fallback(description, entries)
+
+
+
+def search_kbli(query: str, limit: int = 20) -> list[KbliCandidate]:
+    """Search the KBLI 2025 codebook by code prefix or keyword (manual override, FR 3).
+
+    Digit queries match code prefixes. Text queries require every token to appear in
+    the title or description; title hits rank first. Empty queries return the first
+    entries by code so the UI can show an initial list.
+    """
+    q = query.strip().lower()
+    entries = sorted(load_kbli_catalog().values(), key=lambda e: e.kode)
+
+    if not q:
+        matched = entries
+    elif q.isdigit():
+        matched = [e for e in entries if e.kode.startswith(q)]
+    else:
+        tokens = re.findall(r"\w+", q)
+        ranked: list[tuple[int, KbliEntry]] = []
+        for entry in entries:
+            title = entry.judul.lower()
+            haystack = f"{title} {entry.deskripsi.lower()}"
+            if tokens and all(t in haystack for t in tokens):
+                ranked.append((sum(t in title for t in tokens), entry))
+        ranked.sort(key=lambda item: (-item[0], item[1].kode))
+        matched = [entry for _, entry in ranked]
+
+    return [
+        KbliCandidate(
+            kode=e.kode,
+            judul=e.judul,
+            deskripsi=e.deskripsi,
+            score=1.0,
+            risk_tier=e.default_risk_tier,
+        )
+        for e in matched[:limit]
+    ]
