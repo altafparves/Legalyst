@@ -1,6 +1,16 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+} from "react";
+
+import { apiFetch } from "@/lib/api";
+import { useAuthToken } from "@/lib/token";
 
 /** KBLI yang dipilih di Screen 1. Bentuknya cocok dengan KbliCandidate dari profiler. */
 export type SelectedKbli = {
@@ -65,14 +75,44 @@ function parse(raw: string | null): BusinessProfile | null {
 
 const BusinessProfileContext = createContext<BusinessProfileContextValue | null>(null);
 
+const apiConfigured = Boolean(process.env.NEXT_PUBLIC_API_BASE_URL);
+
+type BackendProfile = {
+  description: string;
+  kbli_code: string;
+  kbli_title: string;
+};
+
 export function BusinessProfileProvider({ children }: { children: React.ReactNode }) {
   const raw = useSyncExternalStore(subscribe, readRaw, () => SERVER_SNAPSHOT);
   const profile = useMemo(() => parse(raw), [raw]);
   const hydrated = raw !== SERVER_SNAPSHOT;
+  const { token, hydrated: authHydrated } = useAuthToken();
 
   const setProfile = useCallback((next: BusinessProfile | null) => {
     writeRaw(next ? JSON.stringify(next) : null);
   }, []);
+
+  useEffect(() => {
+    if (!apiConfigured || !hydrated || !authHydrated || !token || profile) return;
+    let cancelled = false;
+    apiFetch<BackendProfile>("/api/v1/business-profile")
+      .then((data) => {
+        if (cancelled || !data.kbli_code) return;
+        writeRaw(
+          JSON.stringify({
+            description: data.description,
+            kbli: { code: data.kbli_code, title: data.kbli_title },
+          }),
+        );
+      })
+      .catch(() => {
+        // 404 (no saved profile yet) or transient error; user can still fill /onboarding
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, authHydrated, token, profile]);
 
   return (
     <BusinessProfileContext.Provider value={{ profile, hydrated, setProfile }}>

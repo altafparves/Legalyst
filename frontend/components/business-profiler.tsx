@@ -6,6 +6,8 @@ import { ArrowRight, CheckCircle2, Loader2, Search, Sparkles } from "lucide-reac
 
 import { KbliManualSearch } from "@/components/kbli-manual-search";
 import { useBusinessProfile } from "@/components/business-profile-provider";
+import { apiFetch } from "@/lib/api";
+import { getToken } from "@/lib/token";
 import { cn } from "@/lib/utils";
 import {
   RISK_LABEL,
@@ -109,10 +111,25 @@ export function BusinessProfiler() {
   function handleUseKbli() {
     const chosen = shown?.find((candidate) => candidate.code === selected);
     if (!chosen) return;
+    const trimmed = description.trim();
     setProfile({
-      description: description.trim(),
+      description: trimmed,
       kbli: { code: chosen.code, title: chosen.title },
     });
+    if (process.env.NEXT_PUBLIC_API_BASE_URL && getToken()) {
+      void apiFetch("/api/v1/business-profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          description: trimmed,
+          kbli_code: chosen.code,
+          business_scale: "mikro",
+          is_manual_override: chosen.code === manual?.code,
+        }),
+      }).catch(() => {
+        // Best-effort DB sync; sessionStorage already holds the confirmed KBLI
+      });
+    }
     router.push("/dashboard");
   }
 

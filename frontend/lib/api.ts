@@ -1,4 +1,4 @@
-import { getToken } from "@/lib/token";
+import { clearToken, getToken, markSessionExpired } from "@/lib/token";
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -30,6 +30,10 @@ async function authFetch(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(getApiUrl(path), { ...init, headers });
 
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith("/auth/")) {
+      markSessionExpired();
+      clearToken();
+    }
     let detail = "";
     try {
       const body = (await response.json()) as { detail?: unknown };
