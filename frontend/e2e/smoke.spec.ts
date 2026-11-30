@@ -96,9 +96,7 @@ test("login -> onboarding -> dashboard -> documents", async ({ page }) => {
   await page.getByLabel(/^Kata sandi$/i).fill("rahasia123");
   await page.locator('form button[type="submit"]').click();
 
-  // Login lands on "/" (T11); S05 will route profile-less users on to onboarding.
-  await expect(page).toHaveURL(/\/$/);
-  await page.goto("/onboarding");
+  // Login lands on "/", which sends a profile-less user on to onboarding (S05).
   await expect(page).toHaveURL(/\/onboarding/);
   await expectNoHorizontalScroll(page);
   await page
@@ -141,4 +139,43 @@ test("dashboard shows a cold-start message and retries", async ({ page }) => {
   await expect(page.getByRole("alert").filter({ hasText: "dinyalakan ulang" })).toBeVisible();
   await page.getByRole("button", { name: "Coba Lagi" }).click();
   await expect(page.getByText("Nomor Induk Berusaha (NIB)")).toBeVisible();
+});
+
+test("returning user: Beranda loads profile from API, checklist toggle, legal sheet, Profil", async ({ page }) => {
+  await mockApi(page);
+  await page.route(`${API}/api/v1/business-profile`, (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        business_name: "Dapur Keripik Uji",
+        description: "keripik pisang",
+        location: null,
+        kbli_code: "10794",
+        kbli_title: "Industri Makanan Ringan Lainnya",
+        business_scale: "mikro",
+      }),
+    }),
+  );
+  await page.route(`${API}/auth/me`, (route) =>
+    route.fulfill({ contentType: "application/json", body: JSON.stringify({ id: 1, email: "pemilik@warung.test" }) }),
+  );
+  await page.addInitScript(() => localStorage.setItem("legalyst_token", "smoke-token"));
+
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: "Yang perlu Anda urus" })).toBeVisible();
+  await expect(page.getByText("0 dari 1 kewajiban selesai")).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  await page.getByRole("link", { name: "Lihat checklist" }).click();
+  await page.getByRole("button", { name: /^Dasar hukum:/ }).click();
+  await expect(page.getByRole("link", { name: /Buka sumber resmi/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /^Tandai selesai:/ }).click();
+  await expect(page.getByText("1 dari 1 kewajiban selesai")).toBeVisible();
+
+  await page.getByRole("link", { name: "Profil" }).click();
+  await expect(page.getByText("pemilik@warung.test")).toBeVisible();
+  await expect(page.getByText("10794 · Industri Makanan Ringan Lainnya")).toBeVisible();
+  await expectNoHorizontalScroll(page);
 });
