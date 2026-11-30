@@ -20,6 +20,14 @@ export function getApiUrl(path: string): string {
   return new URL(path, `${apiBaseUrl.replace(/\/$/, "")}/`).toString();
 }
 
+/** Longest we wait for the API. Covers a cold-started free-tier server (up to about a minute). */
+const REQUEST_TIMEOUT_MS = 60_000;
+
+function withTimeout(signal?: AbortSignal | null): AbortSignal {
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  return signal && typeof AbortSignal.any === "function" ? AbortSignal.any([signal, timeout]) : (signal ?? timeout);
+}
+
 async function authFetch(path: string, init?: RequestInit): Promise<Response> {
   const headers = new Headers(init?.headers);
   const token = getToken();
@@ -27,7 +35,7 @@ async function authFetch(path: string, init?: RequestInit): Promise<Response> {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(getApiUrl(path), { ...init, headers });
+  const response = await fetch(getApiUrl(path), { ...init, headers, signal: withTimeout(init?.signal) });
 
   if (!response.ok) {
     if (response.status === 401 && !path.startsWith("/auth/")) {
@@ -74,24 +82,51 @@ export async function apiFetchBlob(path: string, init?: RequestInit): Promise<Bl
   return { blob, filename, sizeBytes: blob.size };
 }
 
+export type ApiErrorKind = "network" | "timeout" | "session" | "rate" | "unavailable" | "server" | "client";
+
+/** Sorts a failed API call into something the user can act on. */
+export function classifyApiError(error: unknown): ApiErrorKind {
+  if (error instanceof ApiError) {
+    if (error.status === 401) return "session";
+    if (error.status === 429) return "rate";
+    if (error.status === 502 || error.status === 503 || error.status === 504) return "unavailable";
+    if (error.status >= 500) return "server";
+    return "client";
+  }
+  if (error instanceof DOMException && error.name === "TimeoutError") return "timeout";
+  if (error instanceof TypeError) return "network";
+  return "client";
+}
+
+/** Technical one-liner for a "Detail teknis" section, e.g. "HTTP 500: detail" or "Jaringan: Failed to fetch". */
+export function apiErrorDetail(error: unknown): string {
+  if (error instanceof ApiError) return error.message.replace(/^API request failed with status /, "HTTP ");
+  if (error instanceof Error) return `${classifyApiError(error) === "timeout" ? "Waktu habis" : "Jaringan"}: ${error.message}`;
+  return "Kesalahan tidak dikenal";
+}
+
 /**
  * Pesan error ramah pengguna untuk semua layar yang memanggil API.
  * `action` melengkapi kalimat, mis. "menyusun checklist".
  */
 export function apiErrorMessage(error: unknown, action: string): string {
-  if (error instanceof ApiError) {
-    if (error.status === 429) {
+  if (error instanceof ApiError && error.status === 0 && error.message) return error.message;
+  const status = error instanceof ApiError ? error.status : 0;
+  switch (classifyApiError(error)) {
+    case "rate":
       return `Terlalu banyak permintaan. Tunggu sekitar satu menit, lalu coba ${action} lagi.`;
-    }
-    if (error.status === 502 || error.status === 503 || error.status === 504) {
+    case "unavailable":
       return `Server sedang dinyalakan ulang (bisa sampai 1 menit setelah lama tidak dipakai). Coba ${action} lagi sebentar lagi.`;
-    }
-    if (error.status >= 500) {
+    case "server":
       return `Server sedang bermasalah saat ${action}. Coba lagi sebentar lagi.`;
-    }
+    case "timeout":
+      return `Server terlalu lama merespons. Coba ${action} lagi sebentar lagi.`;
+    case "session":
+      return "Sesi Anda berakhir. Masuk kembali lalu coba lagi.";
+    case "network":
+      return "Tidak dapat menghubungi server. Periksa koneksi internet Anda atau coba lagi sebentar lagi.";
+    default:
+      if (status === 0) return `Gagal ${action}. Coba lagi sebentar lagi.`;
+      return `Permintaan tidak bisa diproses (kode ${status}). Coba ${action} lagi atau hubungi kami jika terus terjadi.`;
   }
-  if (error instanceof TypeError) {
-    return "Tidak dapat terhubung ke server. Periksa koneksi internet Anda, lalu coba lagi.";
-  }
-  return `Gagal ${action}. Periksa koneksi lalu coba lagi.`;
 }
