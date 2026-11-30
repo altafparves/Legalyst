@@ -1,3 +1,5 @@
+import { getToken } from "@/lib/token";
+
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export class ApiError extends Error {
@@ -19,7 +21,13 @@ export function getApiUrl(path: string): string {
 }
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(getApiUrl(path), init);
+  const headers = new Headers(init?.headers);
+  const token = getToken();
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(getApiUrl(path), { ...init, headers });
 
   if (!response.ok) {
     let detail = "";
