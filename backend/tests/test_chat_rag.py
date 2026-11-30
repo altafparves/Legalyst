@@ -170,3 +170,25 @@ def test_chat_fallback_empty_pool() -> None:
     empty = ChecklistResponse(kbli_code="10794", kbli_title="x", business_scale="mikro", risk_tier="rendah", obligations=[], tracks={})
     out = compliance._build_deterministic_chat_fallback(checklist=empty)
     assert "Belum ditemukan" in out.answer and out.citations == []
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("Perizinan:\n[OSS-001] Daftar NIB", "Perizinan:\nDaftar NIB"),
+        ("- Halal\n\nOSS-004 adalah izin", "- Halal\n\nadalah izin"),
+        ("Lihat [OSS-001, OSS-002] ya.", "Lihat ya."),
+        ("(lihat OSS-004 dan HALAL-001)", "(lihat dan)"),
+        ("HALAL-001/HALAL-002 berlaku", "berlaku"),
+        ("Pajak: (SPT-001; SPT-002)", "Pajak:"),
+        ("Sesuai OSS-RBA dan Pasal 130", "Sesuai OSS-RBA dan Pasal 130"),
+    ],
+)
+def test_strip_obligation_ids_keeps_layout(raw: str, expected: str) -> None:
+    assert compliance._strip_obligation_ids(raw) == expected
+
+
+def test_derive_title_never_contains_obligation_id() -> None:
+    long_text = "Mendaftarkan dan memperoleh Nomor Induk Berusaha melalui Sistem OSS-RBA sebagai identitas pelaku usaha."
+    title = compliance._derive_title("OSS-001", "OSS", long_text)
+    assert "OSS-001" not in title and len(title) <= 80

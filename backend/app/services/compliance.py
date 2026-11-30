@@ -102,7 +102,8 @@ def _derive_title(obligation_id: str, track: str, requirement_text: str) -> str:
     first_sentence = requirement_text.split(".")[0].strip()
     if len(first_sentence) <= 75:
         return first_sentence
-    return f"Kewajiban {obligation_id} ({track})"
+    cut = first_sentence[:60].rsplit(" ", 1)[0].rstrip(",;:")
+    return f"{cut}…"
 
 
 def _needs_manual_verification(notes: str | None, requirement_text: str) -> bool:
@@ -596,7 +597,9 @@ def generate_checklist(
     )
 
 
-_ID_TOKEN_RE = re.compile(r"\s*\[?\b(?:OSS|PIRT|HALAL|SPT)-\d{3}\b\]?")
+_ID = r"(?:OSS|PIRT|HALAL|SPT)-\d{3}"
+_ID_LIST = rf"{_ID}(?:[ \t]*[,;/][ \t]*{_ID})*"
+_ID_TOKEN_RE = re.compile(rf"[ \t]*(?:[\[(][ \t]*{_ID_LIST}[ \t]*[\])]|\b{_ID_LIST}\b)")
 _TRACK_LABEL: dict[str, str] = {
     "OSS": "Perizinan usaha (NIB, Sertifikat Standar, SLHS)",
     "PIRT": "Izin produksi pangan rumahan (P-IRT)",
@@ -606,11 +609,13 @@ _TRACK_LABEL: dict[str, str] = {
 
 
 def _strip_obligation_ids(text: str) -> str:
-    """Remove internal obligation IDs such as [HALAL-001] from text shown to users."""
+    """Remove internal obligation IDs such as [HALAL-001] from text shown to users, keeping line layout."""
     cleaned = _ID_TOKEN_RE.sub("", text)
     cleaned = re.sub(r"\(\s*\)", "", cleaned)
     cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
-    return re.sub(r"\s+([.,;:])", r"\1", cleaned).strip()
+    cleaned = re.sub(r"[ \t]+([.,;:])", r"\1", cleaned)
+    cleaned = re.sub(r"[ \t]*\n[ \t]*", "\n", cleaned)
+    return cleaned.strip()
 
 
 def _dedupe_citations(cits: list[ChatCitation]) -> list[ChatCitation]:

@@ -143,8 +143,9 @@ def _words(text: str) -> list[str]:
     return re.findall(r"\w+", text.lower())
 
 
-def _relevance(tokens: list[str], entry: KbliEntry) -> int:
-    """3 = phrase in alias/title, 2 = all tokens in alias+title, 1 = all tokens in description, 0 = no match."""
+def _relevance(tokens: list[str], entry: KbliEntry) -> float:
+    """3 = phrase in alias/title, 2 = all tokens in alias+title, 1 = all tokens in description,
+    0.1-0.5 = some tokens in alias/title (more tokens ranks higher), 0 = no match."""
     phrase = " ".join(tokens)
     alias_texts = [" ".join(_words(a)) for a in load_kbli_aliases().get(entry.kode, ())]
     title_text = " ".join(_words(entry.judul))
@@ -155,7 +156,8 @@ def _relevance(tokens: list[str], entry: KbliEntry) -> int:
         return 2
     if all(t in set(_words(entry.deskripsi)) | head_words for t in tokens):
         return 1
-    return 0
+    hits = sum(1 for t in tokens if t in head_words)
+    return round(0.1 + 0.4 * hits / len(tokens), 3) if hits else 0
 
 
 def search_kbli(query: str, limit: int = 20) -> list[KbliCandidate]:
@@ -175,7 +177,7 @@ def search_kbli(query: str, limit: int = 20) -> list[KbliCandidate]:
         matched = [e for e in entries if e.kode.startswith(q)]
     else:
         tokens = _words(q)
-        ranked: list[tuple[int, KbliEntry]] = []
+        ranked: list[tuple[float, KbliEntry]] = []
         for entry in entries:
             rel = _relevance(tokens, entry) if tokens else 0
             if rel:

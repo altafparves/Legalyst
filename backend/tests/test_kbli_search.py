@@ -63,3 +63,10 @@ def test_query_normalisation() -> None:
 
 def test_digit_query_ignores_aliases() -> None:
     assert _kodes("56101") == ["56101"]
+
+
+def test_partial_match_falls_back_when_extra_words() -> None:
+    assert _kodes("rumah makan sunda")[0] == "56101"
+    assert _kodes("warteg tegal")[0] == "56101"
+    assert _kodes("kafe kopi susu")[0] == "56303"
+    assert _kodes("zzzxqj rumah makan")[0] == "56101"

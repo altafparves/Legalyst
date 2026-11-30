@@ -342,4 +342,4 @@ def test_checklist_title_falls_back_when_db_title_null():
     res = client.post("/api/v1/compliance/checklist", json={"kbli": "10794", "business_scale": "mikro"})
     assert res.status_code == 200
     item = next(i for i in res.json()["obligations"] if i["obligation_id"] == "OSS-901")
-    assert item["title"]
+    assert item["title"] and "OSS-901" not in item["title"]
