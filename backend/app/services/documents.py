@@ -18,6 +18,7 @@ from app.schemas import (
     DocumentTypeLiteral,
     GeneratedDocumentItem,
 )
+from app.services.compliance import _load_fallback_csv_rows, _scope_matches
 from app.services.kbli import get_kbli_entry
 
 DOCUMENT_CATALOG: dict[DocumentTypeLiteral, tuple[str, str]] = {
@@ -406,6 +407,31 @@ def _background_upload_to_supabase(
     upload_pdf_to_supabase(storage_path=storage_path, pdf_bytes=pdf_bytes)
 
 
+def applicable_document_types(kbli_code: str) -> list[DocumentTypeLiteral]:
+    """Documents that make sense for a KBLI, derived from the obligations corpus.
+
+    The OSS statement always applies. The halal declaration needs a HALAL obligation in
+    scope, and the P-IRT sanitation commitment needs a non-exempt PIRT obligation in scope
+    (rows whose text starts with "Pengecualian" mean the activity is exempt, e.g. restaurants).
+    """
+    has_halal = has_pirt = False
+    for row in _load_fallback_csv_rows():
+        if not _scope_matches(row.get("kbli_scope", ""), kbli_code):
+            continue
+        track = (row.get("track") or "").strip().upper()
+        exempt = (row.get("requirement_text") or "").lstrip().lower().startswith("pengecualian")
+        if track == "HALAL" and not exempt:
+            has_halal = True
+        elif track == "PIRT" and not exempt:
+            has_pirt = True
+    types: list[DocumentTypeLiteral] = ["surat_pernyataan_mandiri_oss"]
+    if has_pirt:
+        types.append("komitmen_sanitasi_pirt")
+    if has_halal:
+        types.append("surat_ikrar_halal")
+    return types
+
+
 def generate_user_documents(
     db: Session,
     profile: BusinessProfile,
@@ -428,7 +454,7 @@ def generate_user_documents(
     entry = get_kbli_entry(kbli_code)
     kbli_title = entry.judul if entry else f"KBLI {kbli_code}"
 
-    target_types = document_types or list(DOCUMENT_CATALOG.keys())
+    target_types = document_types or applicable_document_types(kbli_code)
     items: list[GeneratedDocumentItem] = []
 
     supabase_configured = bool(
@@ -495,6 +521,7 @@ def generate_user_documents(
 
 def list_user_documents(db: Session, profile: BusinessProfile) -> DocumentListResponse:
     """List generated documents for the user's BusinessProfile (#83, #69)."""
+    allowed = set(applicable_document_types(profile.kbli_code or ""))
     rows = (
         db.query(GeneratedDocument)
         .filter(GeneratedDocument.business_profile_id == profile.id)
@@ -503,6 +530,8 @@ def list_user_documents(db: Session, profile: BusinessProfile) -> DocumentListRe
     )
     items: list[GeneratedDocumentItem] = []
     for row in rows:
+        if row.document_type not in allowed:
+            continue
         doc_key: DocumentTypeLiteral = (
             row.document_type  # type: ignore[assignment]
             if row.document_type in DOCUMENT_CATALOG
@@ -533,7 +562,7 @@ def build_documents_zip_bytes(profile: BusinessProfile, kbli_title: str | None =
 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for doc_type in DOCUMENT_CATALOG:
+        for doc_type in applicable_document_types(profile.kbli_code or ""):
             pdf_bytes = render_document_pdf_bytes(
                 doc_type=doc_type,
                 profile=profile,

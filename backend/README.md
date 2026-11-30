@@ -25,6 +25,8 @@ cd backend
 alembic upgrade head
 ```
 
+If `alembic upgrade head` fails with `Can't locate revision ...`, your `postgres_data` volume was created on another branch. Reset it with `docker compose down -v && docker compose up -d postgres` (this deletes local data).
+
 Mapped to host port `55432` (not the default 5432/5433) to avoid clashing with any Postgres you might already have installed locally — `DATABASE_URL` in `.env.example` matches. See [`docs/schema.md`](../docs/schema.md) for the ERD and table notes.
 
 ## Auth
@@ -48,3 +50,9 @@ pytest
 ```
 
 `tests/test_auth.py` covers `/auth/register`, `/auth/login`, and `/auth/me` against an in-memory SQLite database (only the `users` table is created there, since `regulation_chunks`' `vector` column is Postgres-only).
+
+## Deploy checklist
+
+- `JWT_SECRET_KEY` must be set to a real secret whenever `APP_ENV` is not `development`; the app refuses to start otherwise.
+- LLM defaults: `GEMINI_CHAT_MODEL=gemini-3.5-flash-lite`, `GEMINI_FALLBACK_MODEL=gemini-3.5-flash`, `LLM_TIMEOUT_SECONDS=20`. Older `gemini-2.5-*` models return 404 for new API keys, and Gemini 3.x rejects deadlines under 10 s. If your host sets these variables explicitly, update them too.
+- Emails are matched case-insensitively. Before deploying, check for existing accounts that differ only by case: `select lower(email), count(*) from users group by 1 having count(*) > 1;`

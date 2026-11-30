@@ -15,6 +15,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
 import logging
 import os
 import time
@@ -99,9 +100,13 @@ def _risk_tier_matches(kbli_scope: str, scope_risk: str, target_risk: RiskTier) 
 
 def _derive_title(obligation_id: str, track: str, requirement_text: str) -> str:
     first_sentence = requirement_text.split(".")[0].strip()
+    if not first_sentence:
+        return f"Kewajiban {obligation_id} ({track})"
     if len(first_sentence) <= 75:
         return first_sentence
-    return f"Kewajiban {obligation_id} ({track})"
+    # Cut at a word boundary so offline mode still gives a readable title.
+    cut = first_sentence[:72].rsplit(" ", 1)[0].rstrip(",;:( ")
+    return f"{cut}..."
 
 
 def _needs_manual_verification(notes: str | None, requirement_text: str) -> bool:
@@ -203,7 +208,8 @@ def _call_gemini_json(
     from google import genai
     from google.genai import types
 
-    timeout_ms = max(int(timeout_s * 1000), 1000)
+    # Gemini 3.x rejects deadlines under 10s (400 INVALID_ARGUMENT).
+    timeout_ms = max(int(timeout_s * 1000), 10_000)
     client = genai.Client(api_key=api_key, http_options={"timeout": timeout_ms})
     response = client.models.generate_content(
         model=model,
@@ -258,11 +264,11 @@ def _generate_grounded_json(
     provider = os.environ.get("LLM_PROVIDER", "gemini").strip().lower() or "gemini"
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     gemini_primary = os.environ.get(
-        "GEMINI_CHAT_MODEL", "gemini-2.5-flash"
-    ).strip() or ("gemini-2.5-flash")
+        "GEMINI_CHAT_MODEL", "gemini-3.5-flash-lite"
+    ).strip() or ("gemini-3.5-flash-lite")
     gemini_fallback = os.environ.get(
-        "GEMINI_FALLBACK_MODEL", "gemini-2.5-flash-lite"
-    ).strip() or ("gemini-2.5-flash-lite")
+        "GEMINI_FALLBACK_MODEL", "gemini-3.5-flash"
+    ).strip() or ("gemini-3.5-flash")
     openrouter_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     openrouter_base = (
         os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").strip()
@@ -271,7 +277,7 @@ def _generate_grounded_json(
     openrouter_model = os.environ.get(
         "OPENROUTER_MODEL", "google/gemini-2.5-flash"
     ).strip() or ("google/gemini-2.5-flash")
-    total_timeout = float(os.environ.get("LLM_TIMEOUT_SECONDS", "8.0"))
+    total_timeout = float(os.environ.get("LLM_TIMEOUT_SECONDS", "20.0"))
 
     if provider == "openrouter":
         attempts: list[tuple[str, str]] = [
@@ -596,10 +602,39 @@ def generate_checklist(
     )
 
 
+_STOPWORDS = frozenset(
+    "apa itu yang dan atau di ke dari untuk dengan saya anda kami wajib apakah bagaimana "
+    "berapa siapa kapan bisa harus ada tidak punya usaha usahanya adalah akan pada oleh "
+    "ini tersebut agar serta juga sudah belum".split()
+)
+
+
+def _question_tokens(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return {w for w in words if len(w) >= 3 and w not in _STOPWORDS}
+
+
+def _relevance(question_tokens: set[str], text: str) -> int:
+    if not question_tokens:
+        return 0
+    return len(question_tokens & _question_tokens(text))
+
+
+def _rank_by_question(question: str, items: list, text_of) -> list:
+    """Stable sort by keyword overlap with the question (ties keep the original order)."""
+    q = _question_tokens(question)
+    return sorted(items, key=lambda it: -_relevance(q, text_of(it)))
+
+
 def _build_deterministic_chat_fallback(
-    *, checklist: ChecklistResponse
+    *, checklist: ChecklistResponse, question: str = ""
 ) -> ChatAskResponse:
-    top_items = checklist.obligations[:3]
+    ranked = _rank_by_question(
+        question,
+        list(checklist.obligations),
+        lambda i: f"{i.obligation_id} {i.track} {i.title} {i.requirement_text}",
+    )
+    top_items = ranked[:3]
     citations = [
         ChatCitation(
             obligation_id=i.obligation_id,
@@ -655,9 +690,13 @@ def answer_compliance_question(
                 "source_url": item.source_url,
             }
     if not pool:
-        return _build_deterministic_chat_fallback(checklist=checklist)
+        return _build_deterministic_chat_fallback(checklist=checklist, question=question)
     sys_p = 'Anda adalah asisten kepatuhan regulasi UMKM Indonesia (Legalyst). Jawab pertanyaan pengguna HANYA berdasarkan potongan regulasi resmi yang diberikan.\nATURAN KETAT:\n1. Gunakan bahasa Indonesia yang jelas, ringkas, dan praktis untuk pemilik UMKM.\n2. Setiap klaim hukum WAJIB merujuk pada obligation_id dan source_article dari konteks.\n3. DILARANG mengarang pasal, nomor peraturan, tautan, atau kewajiban di luar konteks.\n4. Jika informasi yang ditanyakan tidak tersedia dalam potongan regulasi yang diberikan, nyatakan secara eksplisit bahwa regulasi tersebut belum tersedia di korpus saat ini.\n5. Balas HANYA dengan JSON valid berbentuk: {"answer": "jawaban lengkap dalam Bahasa Indonesia...", "cited_obligation_ids": ["OSS-001", ...]}.'
-    ctx = list(pool.values())[:6]
+    # Put the passages that match the question first; without this the LLM only ever
+    # sees the first few checklist rows (HALAL/SPT) and never the NIB (OSS) rows.
+    ctx = _rank_by_question(
+        question, list(pool.values()), lambda p: f"{p['obligation_id']} {p['content']}"
+    )[:8]
     usr_p = {
         "question": question,
         "kbli_context": {
@@ -673,7 +712,7 @@ def answer_compliance_question(
         system_prompt=sys_p, user_prompt=json.dumps(usr_p, ensure_ascii=False)
     )
     if not parsed or not str(parsed.get("answer") or "").strip():
-        return _build_deterministic_chat_fallback(checklist=checklist)
+        return _build_deterministic_chat_fallback(checklist=checklist, question=question)
     ans = str(parsed["answer"]).strip()
     if kbli_code and kbli_code not in ans:
         ans = f"Untuk KBLI {kbli_code} ({checklist.kbli_title}): {ans}"

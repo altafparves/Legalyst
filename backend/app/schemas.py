@@ -1,21 +1,43 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 # ---------------------------------------------------------------------------
 # Auth Contracts (/auth/*)
 # ---------------------------------------------------------------------------
 
 
+def _normalize_email(value: str) -> str:
+    return value.strip().lower()
+
+
 class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8)
+
+    @field_validator("email", mode="after")
+    @classmethod
+    def _lower_email(cls, value: str) -> str:
+        return _normalize_email(value)
+
+    @field_validator("password")
+    @classmethod
+    def _password_fits_bcrypt(cls, value: str) -> str:
+        # bcrypt silently ignores bytes past 72, so reject instead of truncating.
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password must be at most 72 bytes")
+        return value
 
 
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
+
+    @field_validator("email", mode="after")
+    @classmethod
+    def _lower_email(cls, value: str) -> str:
+        return _normalize_email(value)
 
 
 class TokenResponse(BaseModel):
