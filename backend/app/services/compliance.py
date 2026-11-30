@@ -592,6 +592,11 @@ def generate_checklist(
     for item in synthesized_items:
         tracks_map[item.track].items.append(item)
 
+    # NIB/OSS first (everything else builds on it), then PIRT, Halal, SPT; stable within a track.
+    track_rank = {t: i for i, t in enumerate(ALL_TRACKS)}
+    synthesized_items = sorted(
+        synthesized_items, key=lambda i: (track_rank.get(i.track, len(ALL_TRACKS)), i.obligation_id)
+    )
     return ChecklistResponse(
         kbli_code=kbli_code,
         kbli_title=kbli_title,

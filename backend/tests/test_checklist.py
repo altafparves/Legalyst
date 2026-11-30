@@ -343,3 +343,18 @@ def test_checklist_title_falls_back_when_db_title_null():
     assert res.status_code == 200
     item = next(i for i in res.json()["obligations"] if i["obligation_id"] == "OSS-901")
     assert item["title"] and "OSS-901" not in item["title"]
+
+
+def test_checklist_lists_oss_first_regardless_of_row_order() -> None:
+    from unittest.mock import MagicMock
+
+    from app.services import compliance
+
+    db = MagicMock()
+    db.query.side_effect = RuntimeError("force CSV fallback")
+    compliance.clear_checklist_cache()
+    res = compliance.generate_checklist(db, "56101")
+    tracks = [o.track for o in res.obligations]
+    order = {t: i for i, t in enumerate(compliance.ALL_TRACKS)}
+    assert tracks == sorted(tracks, key=lambda t: order[t])
+    assert tracks[0] == "OSS"
