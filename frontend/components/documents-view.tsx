@@ -2,135 +2,183 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  AlertCircle,
-  Archive,
-  ArrowRight,
-  Building2,
-  CheckCircle2,
-  Download,
-  ExternalLink,
-  FileCheck,
-  Loader2,
-  LogIn,
-} from "lucide-react";
 
 import { useBusinessProfile } from "@/components/business-profile-provider";
-import { ComplianceStepper } from "@/components/compliance-stepper";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
+import { DocumentRow, type DocumentRowState, type DownloadState } from "@/components/document-row";
+import { Screen } from "@/components/screen";
+import { TopBar } from "@/components/top-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ApiError, apiErrorMessage } from "@/lib/api";
+import { Chip } from "@/components/ui/chip";
+import { Icon } from "@/components/ui/icon";
+import { apiErrorMessage } from "@/lib/api";
 import {
   DOCUMENTS,
   downloadAllDocuments,
   downloadDocument,
   isDocumentsApiConfigured,
+  listDocuments,
+  mergeStatuses,
+  retryDocument,
   syncAndGenerateDocuments,
+  type DocumentType,
   type GeneratedDocument,
 } from "@/lib/documents";
-import { getToken } from "@/lib/token";
-import { cn } from "@/lib/utils";
 
-type DownloadState = "idle" | "loading" | "done" | "error";
-type GenState = "loading" | "done" | "error" | "auth";
+type GenState = "loading" | "done" | "error";
 
-function Shell({ children }: { children?: React.ReactNode }) {
-  return (
-    <div className="flex min-h-full flex-col">
-      <ComplianceStepper currentStep={3} />
-      <div className="mx-auto w-full max-w-xl space-y-6 px-4 py-6">{children}</div>
-    </div>
-  );
+const MOCK = !isDocumentsApiConfigured;
+const POLL_MS = 2000;
+const POLL_MAX = 15;
+
+function rowState(doc: GeneratedDocument): DocumentRowState {
+  if (doc.status === "pending") return "dibuat";
+  if (doc.status === "failed") return "gagal";
+  return "siap";
 }
 
+const NEXT_STEPS = (
+  <ol className="space-y-md text-body-1">
+    <li>1. Cetak dan tanda tangani. Tempel meterai Rp10.000.</li>
+    <li>
+      2. Unggah ke OSS di{" "}
+      <a href="https://oss.go.id" target="_blank" rel="noreferrer" className="text-text-brand underline underline-offset-4">
+        oss.go.id<span className="sr-only"> (tab baru)</span>
+      </a>
+      .
+    </li>
+    <li>
+      3. Untuk halal, lanjut ke SiHalal di{" "}
+      <a
+        href="https://ptsp.halal.go.id"
+        target="_blank"
+        rel="noreferrer"
+        className="text-text-brand underline underline-offset-4"
+      >
+        ptsp.halal.go.id<span className="sr-only"> (tab baru)</span>
+      </a>
+      .
+    </li>
+  </ol>
+);
+
 export function DocumentsView() {
-  const { profile, hydrated } = useBusinessProfile();
-  const [genState, setGenState] = useState<GenState>(
-    isDocumentsApiConfigured ? "loading" : "done",
-  );
-  const [docs, setDocs] = useState<GeneratedDocument[]>(DOCUMENTS);
-  const [sizes, setSizes] = useState<Record<string, string>>({});
-  const [states, setStates] = useState<Record<string, DownloadState>>({});
-  const [zipState, setZipState] = useState<DownloadState>("idle");
-  const [attempt, setAttempt] = useState(0);
+  const { profile, ready } = useBusinessProfile();
+  const [genState, setGenState] = useState<GenState>("loading");
   const [genError, setGenError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [docs, setDocs] = useState<GeneratedDocument[]>(DOCUMENTS);
+  const [downloads, setDownloads] = useState<Partial<Record<DocumentType, DownloadState>>>({});
+  const [zipState, setZipState] = useState<DownloadState>("idle");
+  const [pollRun, setPollRun] = useState(0);
 
-  const kbliCode = profile?.kbli.code;
-  const kbliTitle = profile?.kbli.title;
-  const description = profile?.description;
-  const hasToken = hydrated ? Boolean(getToken()) : true;
-
+  // Generate once per profile (and on "Coba lagi").
   useEffect(() => {
-    if (!hydrated || !kbliCode || !kbliTitle || !description) return;
-    if (!isDocumentsApiConfigured || !hasToken) return;
-
+    if (!profile) return;
     let cancelled = false;
-    syncAndGenerateDocuments({
-      description,
-      kbli: { code: kbliCode, title: kbliTitle },
-    }).then(
+    syncAndGenerateDocuments(profile).then(
       (result) => {
         if (cancelled) return;
         setDocs(result);
         setGenState("done");
+        setPollRun((n) => n + 1);
       },
       (error) => {
         if (cancelled) return;
-        if (error instanceof ApiError && error.status === 401) {
-          setGenState("auth");
-          return;
-        }
         setGenError(apiErrorMessage(error, "menyiapkan draf dokumen"));
         setGenState("error");
       },
     );
-
     return () => {
       cancelled = true;
     };
-  }, [hydrated, kbliCode, kbliTitle, description, hasToken, attempt]);
+  }, [profile, attempt]);
 
-  if (!hydrated) return <Shell />;
+  const hasPending = docs.some((d) => d.status === "pending");
+
+  // While any row is "Sedang dibuat", poll GET /documents every 2s, at most 15 times.
+  useEffect(() => {
+    if (!hasPending || genState !== "done") return;
+    let cancelled = false;
+    let count = 0;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const tick = async () => {
+      count += 1;
+      try {
+        const list = await listDocuments();
+        if (cancelled) return;
+        setDocs((prev) => mergeStatuses(prev, list));
+        if (list.every((item) => item.status !== "pending")) return;
+      } catch {
+        // transient error: keep polling until the limit
+      }
+      if (cancelled) return;
+      if (count >= POLL_MAX) {
+        setDocs((prev) => prev.map((d) => (d.status === "pending" ? { ...d, status: "failed" } : d)));
+        return;
+      }
+      timer = setTimeout(tick, POLL_MS);
+    };
+    timer = setTimeout(tick, POLL_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [hasPending, genState, pollRun]);
+
+  if (!ready) {
+    return (
+      <Screen>
+        <TopBar variant="brand" />
+      </Screen>
+    );
+  }
 
   if (!profile) {
     return (
-      <Shell>
-        <div className="space-y-3 rounded-xl border border-dashed border-border bg-card p-6 text-center">
-          <Building2 className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden />
-          <h1 className="text-lg font-bold text-foreground">Profil usaha belum diisi</h1>
-          <p className="text-sm text-muted-foreground">
-            Pilih kode KBLI dulu agar draft dokumen bisa diisi otomatis sesuai usaha Anda.
+      <Screen>
+        <TopBar variant="brand" />
+        <div className="space-y-md">
+          <h1 className="text-h2">Dokumen masih kosong</h1>
+          <p className="text-body-1 text-text-secondary">
+            Ceritakan usaha Anda dan pilih kode jenis usaha (KBLI) dulu, lalu draf dokumen akan terisi otomatis.
           </p>
-          <Link
-            href="/onboarding"
-            className={buttonVariants({ size: "lg", className: "h-12 w-full sm:w-auto" })}
-          >
-            Isi Profil Usaha
-            <ArrowRight className="h-4 w-4" aria-hidden />
+          <Link href="/onboarding" className={buttonVariants({ className: "w-full" })}>
+            Cari jenis usaha
           </Link>
         </div>
-      </Shell>
+      </Screen>
     );
   }
 
   const kbli = profile.kbli;
-  const effectiveGenState: GenState =
-    isDocumentsApiConfigured && !hasToken ? "auth" : genState;
-  const doneCount = docs.filter((d) => states[d.id] === "done").length;
+  const failedCount = docs.filter((d) => d.status === "failed").length;
+  const allReady = docs.every((d) => rowState(d) === "siap");
 
   async function handleDownload(doc: GeneratedDocument) {
-    if (states[doc.id] === "loading") return;
-    setStates((prev) => ({ ...prev, [doc.id]: "loading" }));
+    if (downloads[doc.id] === "loading") return;
+    setDownloads((prev) => ({ ...prev, [doc.id]: "loading" }));
     try {
-      const sizeLabel = await downloadDocument(doc, kbli);
-      setSizes((prev) => ({ ...prev, [doc.id]: sizeLabel }));
-      setStates((prev) => ({ ...prev, [doc.id]: "done" }));
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        setGenState("auth");
+      await downloadDocument(doc, kbli);
+      setDownloads((prev) => ({ ...prev, [doc.id]: "done" }));
+    } catch {
+      // A 401 clears the session in apiFetch and the auth guard redirects to /login.
+      setDownloads((prev) => ({ ...prev, [doc.id]: "error" }));
+    }
+  }
+
+  async function handleRetry(doc: GeneratedDocument) {
+    setDocs((prev) => prev.map((d) => (d.id === doc.id ? { ...d, status: "pending" } : d)));
+    try {
+      await retryDocument(doc.id, kbli.code);
+      if (MOCK) {
+        setDocs((prev) => prev.map((d) => (d.id === doc.id ? { ...d, status: "ready" } : d)));
         return;
       }
-      setStates((prev) => ({ ...prev, [doc.id]: "error" }));
+      setPollRun((n) => n + 1);
+    } catch {
+      setDocs((prev) => prev.map((d) => (d.id === doc.id ? { ...d, status: "failed" } : d)));
     }
   }
 
@@ -140,248 +188,117 @@ export function DocumentsView() {
     try {
       await downloadAllDocuments(kbli);
       setZipState("done");
-      setStates(Object.fromEntries(docs.map((d) => [d.id, "done" as const])));
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        setGenState("auth");
-        return;
-      }
+    } catch {
       setZipState("error");
     }
   }
 
+  const intro =
+    genState === "loading" || hasPending
+      ? "Kami sedang menyiapkan dokumen Anda. Biasanya selesai dalam beberapa detik."
+      : failedCount > 0
+        ? "Dokumen ini sudah terisi dari profil usaha Anda."
+        : "Dokumen ini sudah terisi dari profil usaha Anda. Unduh, cetak, lalu tanda tangani.";
+
   return (
-    <Shell>
-      <div className="space-y-1">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
-          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
-          Langkah 3: Dokumen Siap Unduh
-        </span>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Draft Dokumen Kepatuhan Anda
-        </h1>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Dokumen berikut diisi otomatis sesuai profil usaha dan KBLI {kbli.code} ({kbli.title}).
+    <Screen>
+      <TopBar variant="brand" />
+      <section className="space-y-sm">
+        <p className="truncate text-label uppercase text-text-secondary">
+          {MOCK && "CONTOH · "}
+          {profile.businessName || "Usaha Anda"}
         </p>
-      </div>
+        <h1 className="text-h1">Buat dokumen</h1>
+        <p className="text-body-1 text-text-secondary" aria-live="polite">
+          {intro}
+        </p>
+      </section>
 
-      {effectiveGenState === "auth" && (
-        <div className="space-y-3 rounded-xl border border-border bg-card p-6 text-center shadow-xs">
-          <LogIn className="mx-auto h-8 w-8 text-primary" aria-hidden />
-          <h2 className="text-base font-bold text-foreground">
-            Masuk untuk Membuat &amp; Mengunduh Dokumen PDF
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Pembuatan draf dokumen resmi memerlukan akun aktif agar profil usaha Anda tersimpan
-            aman.
+      {genState === "error" && (
+        <div role="alert" className="space-y-md rounded-lg bg-bg-danger p-lg text-text-on-danger">
+          <p className="flex items-center gap-sm text-subtitle-1">
+            <Icon name="error" />
+            Dokumen gagal dibuat
           </p>
-          <Link
-            href="/login"
-            className={buttonVariants({ size: "lg", className: "h-12 w-full sm:w-auto" })}
+          <p className="text-body-1">{genError}</p>
+          <Button
+            type="button"
+            variant="outline"
+            className="border-text-on-danger text-text-on-danger hover:bg-bg-danger/80"
+            onClick={() => {
+              setGenState("loading");
+              setAttempt((n) => n + 1);
+            }}
           >
-            Masuk ke Akun
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+            Coba lagi
+          </Button>
         </div>
       )}
 
-      {effectiveGenState === "loading" && (
-        <div
-          className="flex items-center gap-3 rounded-xl border border-border bg-card p-5 shadow-xs"
-          aria-live="polite"
-        >
-          <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" aria-hidden />
-          <div>
-            <p className="text-sm font-semibold text-foreground">
-              Menyiapkan draf dokumen kepatuhan...
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Mengisi template PDF sesuai KBLI {kbli.code}.
-            </p>
-          </div>
+      {genState === "done" && failedCount > 0 && (
+        <div role="alert" className="space-y-sm rounded-lg bg-bg-danger p-lg text-text-on-danger">
+          <p className="flex items-center gap-sm text-subtitle-1">
+            <Icon name="error" />
+            {failedCount === 1 ? "Satu dokumen gagal dibuat" : `${failedCount} dokumen gagal dibuat`}
+          </p>
+          <p className="text-body-1">Periksa koneksi internet, lalu coba lagi. Dokumen lain tetap bisa diunduh.</p>
         </div>
       )}
 
-      {effectiveGenState === "error" && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-red-800"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          <div className="space-y-2">
-            <p>{genError || "Gagal menyiapkan draf dokumen dari server. Periksa koneksi lalu coba lagi."}</p>
+      {genState === "done" && allReady && (
+        <p className="flex items-center gap-md">
+          <Chip tone="success" icon="check" className="normal-case">
+            Selesai
+          </Chip>
+          <span className="text-body-1-semibold">{docs.length} dokumen siap diunduh</span>
+        </p>
+      )}
+
+      {genState !== "error" && (
+        <ul className="divide-y divide-border-subtle border-b border-border-subtle" aria-busy={genState === "loading"}>
+          {docs.map((doc) => (
+            <DocumentRow
+              key={doc.id}
+              title={doc.title}
+              meta={`${doc.tag} · PDF${MOCK ? " · Contoh" : ""}`}
+              state={genState === "loading" ? "dibuat" : rowState(doc)}
+              downloadState={downloads[doc.id] ?? "idle"}
+              onDownload={() => handleDownload(doc)}
+              onRetry={() => handleRetry(doc)}
+            />
+          ))}
+        </ul>
+      )}
+
+      {genState === "done" && allReady && (
+        <>
+          <div className="space-y-sm">
             <Button
               type="button"
               variant="outline"
-              className="h-12 px-4"
-              onClick={() => {
-                setGenState("loading");
-                setAttempt((n) => n + 1);
-              }}
-            >
-              Coba Lagi
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {effectiveGenState === "done" && (
-        <>
-          <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 shadow-xs">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-              <FileCheck className="h-5 w-5" aria-hidden />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-emerald-950">
-                {docs.length} Dokumen Berhasil Dibuat
-              </h2>
-              <p className="text-xs text-emerald-800" aria-live="polite">
-                {doneCount > 0
-                  ? `${doneCount} dari ${docs.length} dokumen sudah diunduh.`
-                  : "Siap diunduh dalam format PDF."}
-              </p>
-            </div>
-          </div>
-
-          <ul className="space-y-3.5">
-            {docs.map((doc) => {
-              const state = states[doc.id] ?? "idle";
-              const sizeLabel = sizes[doc.id] ?? doc.size;
-              return (
-                <li
-                  key={doc.id}
-                  className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-primary/40"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      <span
-                        className={cn(
-                          "inline-block rounded-md border px-2 py-0.5 text-[11px] font-bold",
-                          doc.badgeColor,
-                        )}
-                      >
-                        {doc.issuer}
-                      </span>
-                      <h3 className="text-base font-bold text-foreground">{doc.title}</h3>
-                    </div>
-                    <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                      {sizeLabel}
-                    </span>
-                  </div>
-
-                  <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                    {doc.desc.replace("{kbli}", kbli.code)}
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDownload(doc)}
-                    disabled={state === "loading"}
-                    aria-busy={state === "loading"}
-                    className={buttonVariants({
-                      variant: state === "done" ? "outline" : "default",
-                      className: "h-12 w-full gap-2 text-sm font-semibold",
-                    })}
-                  >
-                    {state === "loading" && <Loader2 className="animate-spin" aria-hidden />}
-                    {state === "done" && <CheckCircle2 className="text-emerald-600" aria-hidden />}
-                    {(state === "idle" || state === "error") && <Download aria-hidden />}
-                    <span>
-                      {state === "loading"
-                        ? "Menyiapkan PDF..."
-                        : state === "done"
-                          ? "Sudah Diunduh, Unduh Lagi"
-                          : state === "error"
-                            ? "Coba Unduh Lagi"
-                            : "Unduh PDF"}
-                    </span>
-                  </button>
-                  {state === "error" && (
-                    <p role="alert" className="flex items-center gap-1.5 text-xs text-red-600">
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                      Gagal menyiapkan dokumen. Coba lagi sebentar lagi.
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-5">
-            <h3 className="flex items-center gap-2 text-sm font-bold text-foreground">
-              <span>📋 Langkah Selanjutnya Setelah Mengunduh:</span>
-            </h3>
-            <ol className="list-inside list-decimal space-y-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              <li>
-                <strong className="text-foreground">Cetak &amp; Tanda Tangan:</strong> Cetak dokumen
-                dan bubuhkan tanda tangan pemilik usaha di atas materai Rp10.000.
-              </li>
-              <li>
-                <strong className="text-foreground">Unggah ke OSS-RBA:</strong> Masuk ke{" "}
-                <a
-                  href="https://oss.go.id"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-12 items-center gap-0.5 font-semibold text-primary hover:underline"
-                >
-                  oss.go.id <ExternalLink className="h-3 w-3" aria-hidden />
-                </a>{" "}
-                dan unggah Surat Pernyataan Mandiri.
-              </li>
-              <li>
-                <strong className="text-foreground">Unggah ke SiHalal:</strong> Masuk ke{" "}
-                <a
-                  href="https://ptsp.halal.go.id"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-12 items-center gap-0.5 font-semibold text-primary hover:underline"
-                >
-                  ptsp.halal.go.id <ExternalLink className="h-3 w-3" aria-hidden />
-                </a>{" "}
-                untuk melampirkan Surat Ikrar Halal Mandiri.
-              </li>
-            </ol>
-          </div>
-
-          <div className="space-y-2 pt-1">
-            <button
-              type="button"
+              className="w-full rounded-lg border-2"
               onClick={handleDownloadAll}
               disabled={zipState === "loading"}
               aria-busy={zipState === "loading"}
-              className={buttonVariants({
-                variant: "outline",
-                size: "lg",
-                className:
-                  "h-12 w-full gap-2 border-primary/30 text-sm font-bold text-primary hover:bg-primary/5",
-              })}
             >
-              {zipState === "loading" ? (
-                <Loader2 className="animate-spin" aria-hidden />
-              ) : zipState === "done" ? (
-                <CheckCircle2 className="text-emerald-600" aria-hidden />
-              ) : (
-                <Archive aria-hidden />
-              )}
-              <span>
-                {zipState === "loading"
-                  ? "Menyiapkan ZIP..."
-                  : zipState === "done"
-                    ? "ZIP Sudah Diunduh, Unduh Lagi"
-                    : "Unduh Semua Dokumen (.ZIP)"}
-              </span>
-            </button>
+              {zipState === "loading" ? "Menyiapkan ZIP" : zipState === "done" ? "Unduh semua lagi (.ZIP)" : "Unduh semua (.ZIP)"}
+              <Icon name={zipState === "loading" ? "progress_activity" : "folder_zip"} className={zipState === "loading" ? "animate-spin text-[20px]" : "text-[20px]"} />
+            </Button>
             {zipState === "error" && (
-              <p role="alert" className="flex items-center gap-1.5 text-xs text-red-600">
-                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                Gagal menyiapkan ZIP. Coba lagi sebentar lagi.
+              <p role="alert" className="text-body-2 text-text-danger">
+                Gagal menyiapkan ZIP. Periksa koneksi lalu coba lagi.
               </p>
             )}
           </div>
+
+          <section className="space-y-md rounded-lg bg-bg-sunken p-xl">
+            <h2 className="text-h3">Langkah berikutnya</h2>
+            {NEXT_STEPS}
+          </section>
         </>
       )}
 
       <DisclaimerBanner />
-    </Shell>
+    </Screen>
   );
 }

@@ -114,7 +114,7 @@ test("login -> onboarding -> dashboard -> documents", async ({ page }) => {
   await page.getByRole("link", { name: /Generate Dokumen Kepatuhan Saya/ }).click();
 
   await expect(page).toHaveURL(/\/documents/);
-  await expect(page.getByText("3 Dokumen Berhasil Dibuat")).toBeVisible();
+  await expect(page.getByText("3 dokumen siap diunduh")).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
 
