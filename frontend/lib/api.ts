@@ -20,7 +20,7 @@ export function getApiUrl(path: string): string {
   return new URL(path, `${apiBaseUrl.replace(/\/$/, "")}/`).toString();
 }
 
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+async function authFetch(path: string, init?: RequestInit): Promise<Response> {
   const headers = new Headers(init?.headers);
   const token = getToken();
   if (token && !headers.has("Authorization")) {
@@ -43,5 +43,29 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     );
   }
 
+  return response;
+}
+
+export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await authFetch(path, init);
   return response.json() as Promise<T>;
+}
+
+export type BlobResult = {
+  blob: Blob;
+  filename: string | null;
+  sizeBytes: number;
+};
+
+function parseDispositionFilename(header: string | null): string | null {
+  if (!header) return null;
+  const match = header.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
+  return match ? decodeURIComponent(match[1].trim()) : null;
+}
+
+export async function apiFetchBlob(path: string, init?: RequestInit): Promise<BlobResult> {
+  const response = await authFetch(path, init);
+  const blob = await response.blob();
+  const filename = parseDispositionFilename(response.headers.get("Content-Disposition"));
+  return { blob, filename, sizeBytes: blob.size };
 }
