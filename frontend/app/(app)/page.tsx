@@ -73,42 +73,42 @@ export default function Home() {
               Lihat checklist
             </Link>
           </section>
-
-          <div className="grid grid-cols-2 gap-md">
-            <Link
-              href="/tanya"
-              className="flex min-h-24 flex-col justify-between gap-sm rounded-lg border border-border-subtle bg-bg-surface p-lg"
-            >
-              <Icon name="forum" className="text-text-brand" />
-              <span className="text-body-2-semibold">Tanya soal aturan</span>
-            </Link>
-            <Link
-              href="/documents"
-              className="flex min-h-24 flex-col justify-between gap-sm rounded-lg border border-border-subtle bg-bg-surface p-lg"
-            >
-              <Icon name="description" className="text-text-brand" />
-              <span className="text-body-2-semibold">Dokumen siap dibuat</span>
-            </Link>
-          </div>
-
-          {next.length > 0 && (
-            <section className="space-y-md">
-              <h2 className="text-h3">Berikutnya</h2>
-              <ul className="space-y-md">
-                {next.map((o) => (
-                  <li
-                    key={o.obligation_id}
-                    className="space-y-sm rounded-lg border border-border-subtle bg-bg-surface p-lg"
-                  >
-                    <Chip tone="neutral">{TRACK_TAG[o.track]}</Chip>
-                    <p className="text-body-1-semibold">{o.title}</p>
-                    <p className="line-clamp-1 text-body-2 text-text-secondary">{o.requirement_text}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </>
+      )}
+
+      <div className="grid grid-cols-2 gap-md">
+        <Link
+          href="/tanya"
+          className="flex min-h-24 flex-col justify-between gap-sm rounded-lg border border-border-subtle bg-bg-surface p-lg"
+        >
+          <Icon name="forum" className="text-text-brand" />
+          <span className="text-body-2-semibold">Tanya soal aturan</span>
+        </Link>
+        <Link
+          href="/documents"
+          className="flex min-h-24 flex-col justify-between gap-sm rounded-lg border border-border-subtle bg-bg-surface p-lg"
+        >
+          <Icon name="description" className="text-text-brand" />
+          <span className="text-body-2-semibold">Dokumen siap dibuat</span>
+        </Link>
+      </div>
+
+      {status === "done" && next.length > 0 && (
+        <section className="space-y-md">
+          <h2 className="text-h3">Berikutnya</h2>
+          <ul className="space-y-md">
+            {next.map((o) => (
+              <li
+                key={o.obligation_id}
+                className="space-y-sm rounded-lg border border-border-subtle bg-bg-surface p-lg"
+              >
+                <Chip tone="neutral">{TRACK_TAG[o.track]}</Chip>
+                <p className="text-body-1-semibold">{o.title}</p>
+                <p className="line-clamp-1 text-body-2 text-text-secondary">{o.requirement_text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <DisclaimerBanner />
     </Screen>

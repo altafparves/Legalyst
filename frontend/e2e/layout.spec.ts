@@ -110,3 +110,19 @@ test.describe("beranda", () => {
     expect(clamp).toBe("1");
   });
 });
+
+test("beranda keeps quick actions reachable when the checklist fails", async ({ page }) => {
+  await page.route(`${API}/**`, (route) =>
+    route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
+  );
+  await page.addInitScript(() => {
+    localStorage.setItem("legalyst_token", "layout-token");
+    sessionStorage.setItem(
+      "legalyst_business_profile",
+      JSON.stringify({ description: "rumah makan padang", kbli: { code: "56101", title: "Penyediaan Makanan" } }),
+    );
+  });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Coba Lagi" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Tanya soal aturan/ })).toBeVisible();
+});
