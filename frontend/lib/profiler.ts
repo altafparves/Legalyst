@@ -1,4 +1,4 @@
-import { ApiError, apiFetch } from "@/lib/api";
+import { ApiError, apiErrorMessage, apiFetch } from "@/lib/api";
 
 /** Empat tingkat risiko resmi OSS-RBA (PP 28/2025). */
 export type RiskLevel = "rendah" | "menengah rendah" | "menengah tinggi" | "tinggi";
@@ -240,15 +240,8 @@ export async function searchKbli(query: string, limit = 20): Promise<KbliCandida
 }
 
 export function matchErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.status === 422) {
-      return "Deskripsi usaha belum valid. Tulis minimal 10 kata dan maksimal 1000 karakter.";
-    }
-    if (error.status >= 500) {
-      return "Server sedang bermasalah. Coba lagi sebentar lagi.";
-    }
-  } else if (error instanceof TypeError) {
-    return "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.";
+  if (error instanceof ApiError && error.status === 422) {
+    return "Deskripsi usaha belum valid. Tulis minimal 10 kata dan maksimal 1000 karakter.";
   }
-  return "Gagal menganalisis deskripsi usaha. Coba lagi sebentar lagi.";
+  return apiErrorMessage(error, "menganalisis deskripsi usaha");
 }

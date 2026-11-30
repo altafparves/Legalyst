@@ -16,7 +16,7 @@
 
 **Legalyst** is a web platform that helps Indonesian F&B and retail micro and small businesses (MSMEs) figure out exactly which government licenses, certifications, and tax filings apply to them — and how to complete each one — without needing prior legal knowledge or the budget for a consultant.
 
-Instead of navigating separate portals and dense regulatory language across OSS-RBA, KBLI 2020, PIRT, Halal certification, and annual SPT tax filing, users describe their business in plain Bahasa Indonesia. Legalyst matches this description to the correct KBLI classification, generates a personalized compliance checklist with every item traced back to its source regulation, and auto-generates the draft documents needed to fulfill each requirement.
+Instead of navigating separate portals and dense regulatory language across OSS-RBA, KBLI 2025, PIRT, Halal certification, and annual SPT tax filing, users describe their business in plain Bahasa Indonesia. Legalyst matches this description to the correct KBLI classification, generates a personalized compliance checklist with every item traced back to its source regulation, and auto-generates the draft documents needed to fulfill each requirement.
 
 The goal is simple: give small business owners the same clarity on compliance that larger companies get from a legal team, at a cost and complexity level that fits a warung or home-based producer.
 
@@ -24,7 +24,7 @@ The goal is simple: give small business owners the same clarity on compliance th
 
 ## Background and Problem
 
-Indonesian MSMEs in the F&B and retail sectors must deal with several separate compliance requirements: OSS-RBA business licensing, KBLI 2020 sector classification, PIRT and Halal product certification, and annual SPT tax filing. Each requirement is managed by a different government agency and described in dense regulatory language.
+Indonesian MSMEs in the F&B and retail sectors must deal with several separate compliance requirements: OSS-RBA business licensing, KBLI 2025 sector classification, PIRT and Halal product certification, and annual SPT tax filing. Each requirement is managed by a different government agency and described in dense regulatory language.
 
 Larger companies can hire legal staff to handle this. A small warung or a home-based food producer usually cannot, and this often leads to unintentional non-compliance. Existing tools do not solve this problem well: most assume the user already knows what to apply for, or they cost more than an MSME can afford.
 
@@ -34,7 +34,7 @@ Legalyst gives an F&B or retail micro or small business a single place to find o
 
 | Feature | Description |
 |---|---|
-| Smart Onboarding & Business Profiler | The user describes their business in plain Bahasa Indonesia. The description is embedded and matched against the official KBLI 2020 codebook, returning the top three candidate codes with confidence scores for the user to confirm or override. |
+| Smart Onboarding & Business Profiler | The user describes their business in plain Bahasa Indonesia. The description is embedded and matched against the official KBLI 2025 codebook, returning the top three candidate codes with confidence scores for the user to confirm or override. |
 | Interactive Compliance Wizard | A rule engine filters the obligation table by KBLI code, business scale, and location, while vector search retrieves the relevant regulation clauses. Both feed a language model that produces a personalised, plain-language checklist in which every item cites its source regulation. Obligations the rule engine cannot confirm are flagged "verify manually" rather than dropped. |
 | Auto-Document Generator | Checklist items are turned into draft documents by populating templates with the user's profile data and rendering them to PDF for download. |
 
@@ -57,7 +57,7 @@ Mobile-first low-fidelity wireframes for the core screens, covering the primary 
 ## Product Goals
 
 - Help Indonesian F&B and retail MSMEs (micro and small businesses) correctly identify which government licenses, certifications, and tax obligations apply to their specific business, without needing prior legal or regulatory knowledge.
-- Reduce unintentional non-compliance among MSMEs by translating dense, agency-specific regulatory language (OSS-RBA, KBLI 2020, PIRT, Halal, SPT) into a single, plain-language, personalized checklist.
+- Reduce unintentional non-compliance among MSMEs by translating dense, agency-specific regulatory language (OSS-RBA, KBLI 2025, PIRT, Halal, SPT) into a single, plain-language, personalized checklist.
 - Lower the cost and effort barrier to compliance for micro-businesses that cannot afford legal staff or paid consulting services like Easybiz.id or Justika.com.
 - Accelerate the document preparation process by auto-generating draft compliance documents from the user's business profile, reducing manual form-filling errors.
 - Build user trust through source-cited recommendations (every checklist item traces back to its regulation) and transparent flagging of items the system cannot confidently confirm ("verify manually"), rather than silently omitting them.
@@ -77,7 +77,7 @@ Mobile-first low-fidelity wireframes for the core screens, covering the primary 
 | FR | Description |
 |---|---|
 | FR 1 | The system shall allow the user to input a free-text description of their business in Bahasa Indonesia. |
-| FR 2 | The system shall embed the user's business description and match it against the KBLI 2020 codebook, returning the top three candidate codes with confidence scores. |
+| FR 2 | The system shall embed the user's business description and match it against the KBLI 2025 codebook, returning the top three candidate codes with confidence scores. |
 | FR 3 | The system shall allow the user to confirm one of the suggested KBLI codes or manually override it with a different code. |
 | FR 4 | The system shall filter the obligation table using the confirmed KBLI code, business scale, and business location via a rule engine. |
 | FR 5 | The system shall retrieve relevant regulation clauses related to the filtered obligations using vector search. |
