@@ -29,7 +29,7 @@ export function Chip({
         className,
       )}
     >
-      {icon && <Icon name={icon} className="text-[16px]" />}
+      {icon && <Icon name={icon} className="shrink-0 text-[16px]" />}
       {children}
     </span>
   );

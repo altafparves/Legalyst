@@ -69,3 +69,45 @@ test.describe("documents errors", () => {
     await expect(card).not.toContainText(/koneksi internet/i);
   });
 });
+
+const OBLIGATION = {
+  obligation_id: "OSS-004",
+  track: "OSS",
+  title: "Urus NIB dan Sertifikat Standar",
+  requirement_text: "Memperoleh Nomor Induk Berusaha (NIB) dan Sertifikat Standar melalui pengisian pernyataan mandiri kesanggupan memenuhi standar usaha di Sistem OSS.",
+  issuing_agency: "BKPM",
+  source_url: "https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025",
+  citation: "PP No. 28 Tahun 2025 Pasal 131 ayat (1)–(3) dan Pasal 221 ayat (1)–(3) jo. Peraturan BKPM No. 4 Tahun 2021 Pasal 38 ayat (1) dan Lampiran V",
+  source_article: "PP No. 28 Tahun 2025 Pasal 131 ayat (1)–(3) dan Pasal 221 ayat (1)–(3) jo. Peraturan BKPM No. 4 Tahun 2021 Pasal 38 ayat (1) dan Lampiran V",
+  risk_tier: "menengah rendah",
+  needs_manual_verification: false,
+};
+
+test.describe("legal sheet", () => {
+  test("shows a summary label, clear primary action and easy close", async ({ page }) => {
+    await session(page);
+    await page.route(`${API}/**`, (route) => json(route, { obligations: [OBLIGATION] }));
+    await page.goto("/dashboard");
+    await page.getByRole("button", { name: /^Dasar hukum:/ }).click();
+    const sheet = page.getByRole("dialog", { name: "Dasar hukum" });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByText("Ringkasan kewajiban")).toBeVisible();
+    await expect(sheet).not.toContainText(/Kutipan|Contoh/);
+    await expect(sheet).not.toContainText(/\b(OSS|PIRT|HALAL|SPT)-\d{3}\b/);
+
+    const badge = sheet.locator("span", { hasText: /PP No\. 28 Tahun 2025 Pasal 131/ }).first();
+    const radius = await badge.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+    expect(radius, "badge is not a full pill").toBeLessThan(100);
+    expect(await badge.evaluate((el) => getComputedStyle(el).alignItems)).toBe("flex-start");
+
+    const primary = sheet.getByRole("link", { name: /Buka sumber resmi/ });
+    const secondary = sheet.getByRole("button", { name: "Tutup" }).last();
+    expect(await primary.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+    expect(await secondary.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+    await expect(sheet.locator('[data-slot="sheet-handle"]')).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Tutup" })).toHaveCount(2); // X and bottom button
+
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+  });
+});
