@@ -42,7 +42,7 @@ const NEXT_STEPS = (
     <li>1. Cetak dan tanda tangani. Tempel meterai Rp10.000.</li>
     <li>
       2. Unggah ke OSS di{" "}
-      <a href="https://oss.go.id" target="_blank" rel="noreferrer" className="text-text-brand underline underline-offset-4">
+      <a href="https://oss.go.id" target="_blank" rel="noreferrer" className="-my-3 inline-block py-3 text-text-brand underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-accent">
         oss.go.id<span className="sr-only"> (tab baru)</span>
       </a>
       .
@@ -53,7 +53,7 @@ const NEXT_STEPS = (
         href="https://ptsp.halal.go.id"
         target="_blank"
         rel="noreferrer"
-        className="text-text-brand underline underline-offset-4"
+        className="-my-3 inline-block py-3 text-text-brand underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-accent"
       >
         ptsp.halal.go.id<span className="sr-only"> (tab baru)</span>
       </a>

@@ -142,9 +142,19 @@ Tracker status pengajuan, konsultasi advokat, chat AI, unggah dan audit kontrak,
 | Specimen token | Selesai (node 125:13) |
 | Komponen dasar | Selesai (host 126:2) |
 | Layar Checklist 390px | Selesai (node 127:6) |
-| Layar P0 lain (lihat brief) | Belum; terhenti oleh batas panggilan Figma MCP |
+| Layar P0 lain (14 frame: Masuk, Daftar, Onboarding, Beranda, Dasar hukum, Dokumen, Profil) | Selesai |
 | Versi desktop | Belum |
 | Dark mode | Di luar scope |
+
+## Status di frontend
+Semua layar P0 di `frontend/` sudah memakai desain Figma ini. Token ada di `frontend/app/globals.css` (`@theme inline`), komponen dasar di `frontend/components/ui/`. Alias shadcn lama, `lucide-react`, nav lama dan prototipe `/wireframe` sudah dihapus (#125).
+
+QA visual dan aksesibilitas (#126, 30 Nov 2026, lebar 390px, mode contoh):
+- axe-core: 0 pelanggaran di semua layar (Masuk, Daftar, Onboarding tiga langkah, Pilih sendiri, Beranda, Checklist, Dasar hukum, Dokumen, Profil).
+- Tidak ada scroll horizontal dan tidak ada teks di bawah 12px.
+- Semua target sentuh minimal 44px. Tautan "Daftar/Masuk" di form dan tautan oss.go.id serta ptsp.halal.go.id di Dokumen diperbesar area sentuhnya.
+- Semua elemen interaktif punya cincin fokus `border-accent` saat dinavigasi dengan keyboard.
+- Belum diuji terhadap API staging dari lingkungan QA; perlu dicek ulang saat demo.
 
 Catatan: nav bawah berbentuk pil adalah pola app. Untuk web perlu ditinjau ulang saat versi desktop dibuat (mis. header atas pada layar lebar).
 
