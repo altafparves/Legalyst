@@ -26,6 +26,7 @@ test.describe("documents errors", () => {
     await expect(page.getByRole("heading", { name: "Gagal memuat dokumen" })).toBeVisible();
     await expect(page.getByText("Dokumen gagal dibuat")).toHaveCount(0);
     await expect(page.getByText(/koneksi internet/i)).toHaveCount(0);
+    await expect(page.getByText(/Unduh, cetak/)).toHaveCount(0); // intro must not promise downloads
     const card = page.getByRole("alert").filter({ hasText: "Gagal memuat dokumen" });
     // Tailwind v4 may report oklch(); rasterize the color to read real RGB.
     const rgb = await card.evaluate((el) => {

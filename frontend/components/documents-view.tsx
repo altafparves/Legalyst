@@ -196,7 +196,9 @@ export function DocumentsView() {
   }
 
   const intro =
-    genState === "loading" || hasPending
+    genState === "error"
+      ? "Kami belum bisa menampilkan dokumen Anda saat ini."
+      : genState === "loading" || hasPending
       ? "Kami sedang menyiapkan dokumen Anda. Biasanya selesai dalam beberapa detik."
       : failedCount > 0
         ? "Dokumen ini sudah terisi dari profil usaha Anda."
