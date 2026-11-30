@@ -63,3 +63,27 @@ test.describe("bottom nav", () => {
     expect(last.y + last.height).toBeLessThanOrEqual(nav.y);
   });
 });
+
+test.describe("dashboard checklist", () => {
+  test("items are bordered cards and filter chips hint at scrolling", async ({ page }) => {
+    await seed(page);
+    await page.goto("/dashboard");
+    await expect(page.getByText("Kewajiban uji 1").first()).toBeVisible();
+    const card = await page.locator("main ul > li").first().evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { border: s.borderTopWidth, bg: s.backgroundColor, page: getComputedStyle(document.body).backgroundColor };
+    });
+    expect(card.border).not.toBe("0px");
+    expect(card.bg).not.toBe(card.page);
+    const filter = page.getByRole("group", { name: "Filter jenis kewajiban" });
+    const mask = await filter.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return s.maskImage || s.webkitMaskImage;
+    });
+    expect(mask).not.toBe("none");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const nav = (await page.getByRole("navigation", { name: "Menu utama" }).boundingBox())!;
+    const btn = (await page.getByRole("link", { name: /Generate Dokumen/ }).boundingBox())!;
+    expect(btn.y + btn.height).toBeLessThanOrEqual(nav.y);
+  });
+});
