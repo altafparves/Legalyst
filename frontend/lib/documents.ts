@@ -11,11 +11,13 @@ export type DocumentGenStatus = "pending" | "ready" | "failed";
 
 export type GeneratedDocument = {
   id: DocumentType;
+  /** Judul singkat sesuai Figma, mis. "Surat Pernyataan Mandiri". */
   title: string;
+  /** Jalur kewajiban untuk baris meta, mis. "OSS-RBA". */
+  tag: string;
+  /** Penerbit standar, dicetak di PDF contoh. */
   issuer: string;
-  badgeColor: string;
-  size: string;
-  /** Deskripsi singkat; {kbli} diganti kode KBLI terpilih. */
+  /** Deskripsi singkat untuk PDF contoh; {kbli} diganti kode KBLI terpilih. */
   desc: string;
   filename: string;
   status?: DocumentGenStatus;
@@ -24,28 +26,25 @@ export type GeneratedDocument = {
 export const DOCUMENTS: GeneratedDocument[] = [
   {
     id: "surat_pernyataan_mandiri_oss",
-    title: "Surat Pernyataan Mandiri Usaha Mikro (OSS-RBA)",
+    title: "Surat Pernyataan Mandiri",
+    tag: "OSS-RBA",
     issuer: "Standar BKPM / OSS-RBA",
-    badgeColor: "bg-blue-50 text-blue-700 border-blue-200",
-    size: "PDF",
     desc: "Format baku pernyataan pemenuhan tata ruang dan lingkungan hidup untuk terbitnya NIB. Sudah terisi KBLI {kbli}.",
     filename: "surat-pernyataan-mandiri.pdf",
   },
   {
     id: "komitmen_sanitasi_pirt",
-    title: "Formulir Komitmen Higienitas & Sanitasi SPP-IRT",
+    title: "Komitmen Sanitasi dan Higienitas",
+    tag: "PIRT",
     issuer: "Standar Dinas Kesehatan",
-    badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    size: "PDF",
     desc: "Draft komitmen tata letak dapur dan SOP kebersihan produksi untuk usaha KBLI {kbli}.",
     filename: "komitmen-sanitasi-pirt.pdf",
   },
   {
     id: "surat_ikrar_halal",
-    title: "Surat Ikrar Bebas Bahan Kritis (Halal Self-Declare)",
+    title: "Surat Ikrar Bebas Bahan Kritis",
+    tag: "Halal",
     issuer: "Standar BPJPH Kemenag",
-    badgeColor: "bg-amber-50 text-amber-800 border-amber-200",
-    size: "PDF",
     desc: "Pernyataan mandiri bebas bahan haram/najis untuk pendaftaran sertifikasi halal (self-declare).",
     filename: "ikrar-halal-self-declare.pdf",
   },
@@ -106,13 +105,31 @@ function asBlob(bytes: Uint8Array, type: string): Blob {
   return new Blob([bytes as BlobPart], { type });
 }
 
+export type DocumentStatusItem = { id: DocumentType; status: DocumentGenStatus };
+
+function isDocumentType(value: string): value is DocumentType {
+  return DOCUMENTS.some((d) => d.id === value);
+}
+
+function toStatusList(res: DocumentListResponse): DocumentStatusItem[] {
+  return res.documents.flatMap((item) =>
+    isDocumentType(item.document_type) ? [{ id: item.document_type, status: item.status }] : [],
+  );
+}
+
+/** Menimpa `status` per id dengan urutan `docs` tetap; id yang tidak dikenal diabaikan. */
+export function mergeStatuses(docs: GeneratedDocument[], list: DocumentStatusItem[]): GeneratedDocument[] {
+  const byId = new Map(list.map((item) => [item.id, item.status]));
+  return docs.map((doc) => (byId.has(doc.id) ? { ...doc, status: byId.get(doc.id) } : doc));
+}
+
 /**
  * Menyinkronkan profil usaha aktif ke backend lalu memicu pembuatan 3 draf dokumen.
- * Tanpa NEXT_PUBLIC_API_BASE_URL, langsung mengembalikan daftar dokumen stub.
+ * Tanpa NEXT_PUBLIC_API_BASE_URL, langsung mengembalikan daftar dokumen contoh yang siap.
  */
 export async function syncAndGenerateDocuments(profile: BusinessProfile): Promise<GeneratedDocument[]> {
   if (!isDocumentsApiConfigured) {
-    return DOCUMENTS;
+    return DOCUMENTS.map((doc) => ({ ...doc, status: "ready" as const }));
   }
 
   await apiFetch("/api/v1/business-profile", {
@@ -126,17 +143,27 @@ export async function syncAndGenerateDocuments(profile: BusinessProfile): Promis
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ kbli_code: profile.kbli.code }),
   });
+  return mergeStatuses(DOCUMENTS, toStatusList(res));
+}
 
-  const byType = new Map(res.documents.map((item) => [item.document_type, item]));
-  return DOCUMENTS.map((template) => {
-    const match = byType.get(template.id);
-    if (!match) return template;
-    return {
-      ...template,
-      title: match.title || template.title,
-      issuer: match.issuer || template.issuer,
-      status: match.status,
-    };
+/** GET /api/v1/documents: status terbaru tiap dokumen milik profil usaha ini. */
+export async function listDocuments(): Promise<DocumentStatusItem[]> {
+  if (!isDocumentsApiConfigured) {
+    return DOCUMENTS.map((doc) => ({ id: doc.id, status: "ready" as const }));
+  }
+  return toStatusList(await apiFetch<DocumentListResponse>("/api/v1/documents"));
+}
+
+/** Membuat ulang satu dokumen yang gagal (POST /api/v1/documents/generate dengan satu tipe). */
+export async function retryDocument(id: DocumentType, kbliCode: string): Promise<void> {
+  if (!isDocumentsApiConfigured) {
+    await stubDelay(800);
+    return;
+  }
+  await apiFetch<DocumentListResponse>("/api/v1/documents/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ document_types: [id], kbli_code: kbliCode }),
   });
 }
 

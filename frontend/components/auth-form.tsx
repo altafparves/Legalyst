@@ -168,7 +168,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
         <p className="text-center text-body-2 text-text-secondary">
           {text.switchPrompt}{" "}
-          <Link href={text.switchHref} className="inline-flex min-h-11 items-center text-body-2-semibold text-text-brand underline">
+          <Link href={text.switchHref} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm text-body-2-semibold text-text-brand underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-accent">
             {text.switchLabel}
           </Link>
         </p>

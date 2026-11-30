@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Tokens copied from docs/design/DESIGN.md. Legacy shadcn names at the end of :root stay until X01. */
+/* Tokens copied from docs/design/DESIGN.md. */
 :root {
   --cream-50: #fbf7ee;
   --cream-100: #f5eedf;
@@ -17,46 +17,9 @@
   --green-600: #0f7a43;
   --terracotta-600: #b04020;
   --red-600: #bf2a20;
-
-  /* legacy shadcn aliases -> new tokens */
-  --background: var(--cream-100);
-  --foreground: var(--ink-900);
-  --card: var(--cream-50);
-  --card-foreground: var(--ink-900);
-  --primary: var(--navy-900);
-  --primary-foreground: var(--cream-50);
-  --secondary: var(--cream-200);
-  --secondary-foreground: var(--navy-900);
-  --muted: var(--cream-200);
-  --muted-foreground: var(--ink-600);
-  --accent: var(--cream-200);
-  --accent-foreground: var(--navy-900);
-  --destructive: var(--red-600);
-  --destructive-foreground: var(--cream-50);
-  --border: var(--cream-300);
-  --input: var(--ink-500);
-  --ring: var(--navy-900);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
   --color-bg-page: var(--cream-100);
   --color-bg-surface: var(--cream-50);
   --color-bg-sunken: var(--cream-200);
@@ -125,8 +88,8 @@
     display: flex;
     flex-direction: column;
     font-family: var(--font-sans);
-    color: var(--foreground);
-    background: var(--background);
+    color: var(--ink-900);
+    background: var(--cream-100);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
