@@ -70,3 +70,22 @@ def test_partial_match_falls_back_when_extra_words() -> None:
     assert _kodes("warteg tegal")[0] == "56101"
     assert _kodes("kafe kopi susu")[0] == "56303"
     assert _kodes("zzzxqj rumah makan")[0] == "56101"
+
+
+def test_lexical_matcher_gets_every_eval_row_top1(monkeypatch) -> None:
+    import csv
+    from pathlib import Path
+
+    from app.services import profiler
+
+    monkeypatch.setattr(
+        profiler, "VECTORS_PATH", profiler.VECTORS_PATH.with_name("missing.npy")
+    )
+    path = Path(__file__).resolve().parents[2] / "data" / "kbli_eval.csv"
+    misses = []
+    with open(path, encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            top = profiler.match_kbli(row["description"])[0].kode
+            if top != row["expected_kode"].strip():
+                misses.append((row["description"][:50], row["expected_kode"], top))
+    assert misses == []

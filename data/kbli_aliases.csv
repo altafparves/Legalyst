@@ -21,11 +21,8 @@ kode,alias
 56210,jasa boga
 56210,nasi box
 56210,tumpeng
-56290,katering
-56290,catering
 56290,dapur
 56290,jasa boga
-56290,nasi kotak
 56303,kafe
 56303,cafe
 56303,kedai kopi
@@ -49,8 +46,6 @@ kode,alias
 56400,cloud kitchen
 10710,roti
 10710,bakery
-10710,toko roti
-10710,kue
 10792,kue basah
 10792,jajan pasar
 10792,kue tradisional
@@ -63,12 +58,10 @@ kode,alias
 10750,masakan olahan
 10750,makanan olahan
 10750,frozen food
-10750,lauk
 10307,tempe
 10307,tempe kedelai
 10308,tahu
 10308,tahu kedelai
-10761,kopi
 10761,kopi bubuk
 10761,roastery
 11053,minuman ringan
@@ -92,3 +85,17 @@ kode,alias
 47249,toko oleh-oleh
 47222,toko minuman
 47222,toko es
+56102,pecel lele
+56102,tenda
+56102,lesehan
+47711,baju
+47711,pakaian
+47711,fashion
+47724,skincare
+47724,kosmetik
+47724,make up
+10761,kopi sangrai
+56290,katering harian
+56290,katering rumahan
+56303,kopi susu
+56304,es jus
