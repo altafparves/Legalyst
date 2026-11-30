@@ -11,7 +11,7 @@
 
 | Environment / Resource | URL | Description |
 | :--- | :--- | :--- |
-| **Frontend Application (Vercel)** | [https://legalyst-frontend.vercel.app](https://legalyst-frontend.vercel.app) | Next.js 15 mobile-first web application (`/onboarding`, `/dashboard`, `/documents`) |
+| **Frontend Application (Vercel)** | [https://legalyst-frontend.vercel.app](https://legalyst-frontend.vercel.app) | Next.js 16 mobile-first web application (`/onboarding`, `/dashboard`, `/documents`) |
 | **Backend API Base URL** | [https://legalyst.vercel.app](https://legalyst.vercel.app) | FastAPI backend service |
 | **Interactive API Docs (Swagger UI)** | [https://legalyst.vercel.app/docs](https://legalyst.vercel.app/docs) | OpenAPI v1 specification and interactive endpoint tester |
 | **API Health Check** | [https://legalyst.vercel.app/health](https://legalyst.vercel.app/health) | Service readiness probe (`{"status": "ok"}`) |
@@ -83,7 +83,7 @@ flowchart LR
 
 | Layer / Feature | Technology / Model Used | Engineering Rationale |
 | :--- | :--- | :--- |
-| **Frontend Web App** | **Next.js 15 (App Router, TypeScript, Tailwind CSS v4)** on **Vercel** | Mobile-first UI with ≥ 48px touch targets for MSME smartphone users; zero-config global CDN deployment. |
+| **Frontend Web App** | **Next.js 16 (App Router, TypeScript, Tailwind CSS v4)** on **Vercel** | Mobile-first UI with ≥ 48px touch targets for MSME smartphone users; zero-config global CDN deployment. |
 | **Backend API** | **FastAPI (Python 3.12, SQLAlchemy 2.0, Alembic, Pydantic v2)** on **Vercel / Render** | Typed REST endpoints (`/api/v1/*`), OpenAPI contract validation, JWT authentication, and in-process `BackgroundTasks`. |
 | **Database & Vector Store** | **Supabase PostgreSQL 16 + `pgvector`** (Docker Postgres locally) | Unified relational store (`users`, `business_profiles`, `obligations`, `generated_documents`) and HNSW cosine vector index (`regulation_chunks.embedding vector(1536)`). |
 | **File Storage (PDFs)** | **Supabase Storage** (`generated-documents` bucket) | S3-compatible bucket for generated compliance PDFs and signed download URLs. |
@@ -98,7 +98,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    User["MSME Owner\n(Mobile / Desktop Browser)"] --> FE["Vercel\nNext.js 15 Frontend\n(/onboarding, /dashboard, /documents)"]
+    User["MSME Owner\n(Mobile / Desktop Browser)"] --> FE["Vercel\nNext.js 16 Frontend\n(/onboarding, /dashboard, /documents)"]
     FE -->|HTTPS REST + Bearer JWT| BE["FastAPI Backend\n(/auth/*, /api/v1/*)"]
 
     subgraph Supabase ["Supabase Cloud (PostgreSQL 16 + Storage)"]
@@ -134,7 +134,7 @@ Legalyst/
 │   │   └── schemas.py        # Pydantic v2 request/response contracts
 │   ├── scripts/              # pgvector corpus ingestion & cosine retrieval verification
 │   └── tests/                # Pytest test suite
-├── frontend/                 # Next.js 15 frontend application
+├── frontend/                 # Next.js 16 frontend application
 │   ├── app/
 │   │   ├── (auth)/           # /login and /register pages
 │   │   └── (app)/            # /onboarding (Step 1), /dashboard (Step 2), /documents (Step 3)
@@ -210,6 +210,10 @@ pytest
 cd frontend
 npm run lint
 npm run build
+
+# Frontend smoke test (login -> onboarding -> dashboard -> documents, API mocked)
+npx playwright install chromium   # first time only
+npm run test:e2e
 ```
 
 ---
@@ -221,6 +225,8 @@ npm run build
 * [**AI Stack Decisions (`docs/ai-stack.md`)**](docs/ai-stack.md) — Meta `muse-spark-1.3` + Google `gemini-embedding-001` architecture and data readiness.
 * [**Meta & Embedding Benchmark Research (`docs/meta-model-research.md`)**](docs/meta-model-research.md) — BM25 vs. Embedding vs. Hybrid vs. LLM Re-ranking accuracy, latency, and token cost experiments.
 * [**Database Schema & ERD (`docs/schema.md`)**](docs/schema.md) — Entity-Relationship Diagram and table definitions.
+* [**Capstone Demo Script (`docs/demo-script.md`)**](docs/demo-script.md) — Repeatable 5-minute live demo with three MSME personas and fallback steps.
+* [**Usability Testing (`docs/usability-testing.md`)**](docs/usability-testing.md) — Test script, results and findings triage with MSME owners.
 * [**Frontend Slicing Guide (`frontend/SLICING_GUIDE.md`)**](frontend/SLICING_GUIDE.md) — Screen-by-screen UI guide for Frontend developers.
 
 ---

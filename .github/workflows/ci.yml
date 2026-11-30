@@ -46,3 +46,7 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Smoke test (login -> onboarding -> dashboard -> documents)
+        run: npm run test:e2e

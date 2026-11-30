@@ -19,7 +19,7 @@ import { useBusinessProfile } from "@/components/business-profile-provider";
 import { ComplianceStepper } from "@/components/compliance-stepper";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ApiError } from "@/lib/api";
+import { ApiError, apiErrorMessage } from "@/lib/api";
 import {
   DOCUMENTS,
   downloadAllDocuments,
@@ -53,6 +53,7 @@ export function DocumentsView() {
   const [states, setStates] = useState<Record<string, DownloadState>>({});
   const [zipState, setZipState] = useState<DownloadState>("idle");
   const [attempt, setAttempt] = useState(0);
+  const [genError, setGenError] = useState("");
 
   const kbliCode = profile?.kbli.code;
   const kbliTitle = profile?.kbli.title;
@@ -79,6 +80,7 @@ export function DocumentsView() {
           setGenState("auth");
           return;
         }
+        setGenError(apiErrorMessage(error, "menyiapkan draf dokumen"));
         setGenState("error");
       },
     );
@@ -201,14 +203,17 @@ export function DocumentsView() {
       )}
 
       {effectiveGenState === "error" && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-red-800"
+        >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <div className="space-y-2">
-            <p>Gagal menyiapkan draf dokumen dari server. Periksa koneksi lalu coba lagi.</p>
+            <p>{genError || "Gagal menyiapkan draf dokumen dari server. Periksa koneksi lalu coba lagi."}</p>
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              className="h-12 px-4"
               onClick={() => {
                 setGenState("loading");
                 setAttempt((n) => n + 1);

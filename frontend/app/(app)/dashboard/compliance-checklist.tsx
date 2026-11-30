@@ -17,6 +17,7 @@ import { useBusinessProfile } from "@/components/business-profile-provider";
 import { CitationBadge } from "@/components/citation-badge";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { apiErrorMessage } from "@/lib/api";
 import { useChecklistProgress } from "@/lib/checklist-progress";
 import {
   KBLI_VERSION,
@@ -47,6 +48,7 @@ export function ComplianceChecklist() {
   const description = profile?.description;
   const { done, toggle } = useChecklistProgress(kode);
   const [attempt, setAttempt] = useState(0);
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     if (!kode) return;
@@ -58,8 +60,10 @@ export function ComplianceChecklist() {
         setTrackStatus(result.trackStatus);
         setStatus("done");
       },
-      () => {
-        if (!cancelled) setStatus("error");
+      (error) => {
+        if (cancelled) return;
+        setErrorMessage(apiErrorMessage(error, "menyusun checklist"));
+        setStatus("error");
       },
     );
     return () => {
@@ -144,18 +148,40 @@ export function ComplianceChecklist() {
       {status === "loading" && <ChecklistLoading />}
 
       {status === "error" && (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive flex items-start gap-2.5">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+        <div
+          role="alert"
+          className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-red-800 flex items-start gap-2.5"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
           <div className="space-y-2">
-            <p>Checklist gagal disusun. Periksa koneksi lalu coba lagi.</p>
-            <Button type="button" variant="outline" size="sm" onClick={retry}>
+            <p>{errorMessage || "Checklist gagal disusun. Periksa koneksi lalu coba lagi."}</p>
+            <Button type="button" variant="outline" className="h-12 px-4" onClick={retry}>
               Coba Lagi
             </Button>
           </div>
         </div>
       )}
 
-      {status === "done" && (
+      {status === "done" && obligations.length === 0 && (
+        <div className="rounded-xl border border-dashed border-border bg-card p-6 text-center space-y-3">
+          <CheckCircle2 className="w-8 h-8 mx-auto text-muted-foreground" aria-hidden />
+          <h1 className="text-lg font-bold text-foreground">Belum ada kewajiban yang cocok</h1>
+          <p className="text-sm text-muted-foreground">
+            Kami belum menemukan kewajiban untuk KBLI {profile.kbli.code}. Coba pilih kode KBLI lain
+            yang lebih sesuai, atau cek langsung di Sistem OSS.
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+            <Link href="/onboarding" className={buttonVariants({ size: "lg" })}>
+              Ubah Kode KBLI
+            </Link>
+            <Button type="button" variant="outline" size="lg" onClick={retry}>
+              Muat Ulang
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {status === "done" && obligations.length > 0 && (
         <>
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -261,7 +287,7 @@ function ObligationCard({
             {o.title}
           </label>
         </div>
-        <label className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center -mt-2.5 -mr-2.5">
+        <label className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center -mt-3 -mr-3">
           <input
             id={inputId}
             type="checkbox"
@@ -293,8 +319,13 @@ function ObligationCard({
         {o.source_url && (
           <>
             {" • "}
-            <a href={o.source_url} target="_blank" rel="noreferrer" className="underline">
-              Lihat regulasi
+            <a
+              href={o.source_url}
+              target="_blank"
+              rel="noreferrer"
+              className="-my-4 py-4 underline underline-offset-2"
+            >
+              Lihat regulasi<span className="sr-only"> (tab baru)</span>
             </a>
           </>
         )}

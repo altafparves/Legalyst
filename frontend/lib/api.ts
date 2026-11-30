@@ -73,3 +73,25 @@ export async function apiFetchBlob(path: string, init?: RequestInit): Promise<Bl
   const filename = parseDispositionFilename(response.headers.get("Content-Disposition"));
   return { blob, filename, sizeBytes: blob.size };
 }
+
+/**
+ * Pesan error ramah pengguna untuk semua layar yang memanggil API.
+ * `action` melengkapi kalimat, mis. "menyusun checklist".
+ */
+export function apiErrorMessage(error: unknown, action: string): string {
+  if (error instanceof ApiError) {
+    if (error.status === 429) {
+      return `Terlalu banyak permintaan. Tunggu sekitar satu menit, lalu coba ${action} lagi.`;
+    }
+    if (error.status === 502 || error.status === 503 || error.status === 504) {
+      return `Server sedang dinyalakan ulang (bisa sampai 1 menit setelah lama tidak dipakai). Coba ${action} lagi sebentar lagi.`;
+    }
+    if (error.status >= 500) {
+      return `Server sedang bermasalah saat ${action}. Coba lagi sebentar lagi.`;
+    }
+  }
+  if (error instanceof TypeError) {
+    return "Tidak dapat terhubung ke server. Periksa koneksi internet Anda, lalu coba lagi.";
+  }
+  return `Gagal ${action}. Periksa koneksi lalu coba lagi.`;
+}

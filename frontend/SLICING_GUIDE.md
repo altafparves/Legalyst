@@ -21,7 +21,7 @@ Untuk melihat visual desain kanonik Stitch yang sudah diperbaiki, jalankan serve
 
 | Modul | File Halaman | Tanggung Jawab Utama |
 | :--- | :--- | :--- |
-| **Screen 1: Smart Profiler** | `frontend/app/(app)/onboarding/page.tsx` | Slicing form ceritakan usaha, state loading AI, render kartu Top-3 KBLI 2020 dengan persentase kecocokan (*confidence chip*), dan penyimpanan KBLI terpilih ke state/Context. |
+| **Screen 1: Smart Profiler** | `frontend/app/(app)/onboarding/page.tsx` | Slicing form ceritakan usaha, state loading AI, render kartu Top-3 KBLI 2025 dengan persentase kecocokan (*confidence chip*), dan penyimpanan KBLI terpilih ke state/Context. |
 | **Screen 2: Compliance Wizard** | `frontend/app/(app)/dashboard/page.tsx` | Slicing ringkasan profil usaha, loading checklist (<10s), render daftar kewajiban dengan **100% badge sitasi regulasi** (`[PP No. 5/2021]`), dan tag amber `[⚠️ Perlu Verifikasi Manual]`. |
 
 **Checklist Diffie:**

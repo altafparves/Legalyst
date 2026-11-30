@@ -154,3 +154,12 @@
 @utility text-body-2 { font: 400 14px/22px var(--font-sans); }
 @utility text-body-2-semibold { font: 600 14px/22px var(--font-sans); }
 @utility text-label { font: 700 12px/16px var(--font-sans); letter-spacing: 0.03em; }
+
+/* The spacing tokens sm/md/lg/xl collide with Tailwind's container sizes in max-w-*.
+   Pin the old widths for unmigrated screens. Remove with the legacy screens (X01). */
+@layer utilities {
+  .max-w-sm { max-width: 24rem; }
+  .max-w-md { max-width: 28rem; }
+  .max-w-lg { max-width: 32rem; }
+  .max-w-xl { max-width: 36rem; }
+}
