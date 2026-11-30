@@ -203,7 +203,7 @@ class ChecklistItem(BaseModel):
     )
     source_url: str = Field(
         description="Direct official regulation link (FR 7).",
-        examples=["https://peraturan.bpk.go.id/Details/161835/pp-no-5-tahun-2021"],
+        examples=["https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025"],
     )
     needs_manual_verification: bool = Field(
         default=False,
@@ -263,7 +263,7 @@ class ChatCitation(BaseModel):
         examples=["PP No. 28 Tahun 2025 Pasal 130 dan Pasal 220 ayat (1)–(2)"]
     )
     source_url: str = Field(
-        examples=["https://peraturan.bpk.go.id/Details/161835/pp-no-5-tahun-2021"]
+        examples=["https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025"]
     )
 
 

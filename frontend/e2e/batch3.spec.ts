@@ -78,8 +78,8 @@ const OBLIGATION = {
   requirement_text: "Memperoleh Nomor Induk Berusaha (NIB) dan Sertifikat Standar melalui pengisian pernyataan mandiri kesanggupan memenuhi standar usaha di Sistem OSS.",
   issuing_agency: "BKPM",
   source_url: "https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025",
-  citation: "PP No. 28 Tahun 2025 Pasal 131 ayat (1)–(3) dan Pasal 221 ayat (1)–(3) jo. Peraturan BKPM No. 4 Tahun 2021 Pasal 38 ayat (1) dan Lampiran V",
-  source_article: "PP No. 28 Tahun 2025 Pasal 131 ayat (1)–(3) dan Pasal 221 ayat (1)–(3) jo. Peraturan BKPM No. 4 Tahun 2021 Pasal 38 ayat (1) dan Lampiran V",
+  citation: "PP No. 28 Tahun 2025 Pasal 131 ayat (1)–(3) dan Pasal 221 ayat (1)–(3) jo. Permen Investasi dan Hilirisasi/BKPM No. 5 Tahun 2025 Pasal 188 ayat (1)–(4)",
+  source_article: "PP No. 28 Tahun 2025 Pasal 131 ayat (1)–(3) dan Pasal 221 ayat (1)–(3) jo. Permen Investasi dan Hilirisasi/BKPM No. 5 Tahun 2025 Pasal 188 ayat (1)–(4)",
   risk_tier: "menengah rendah",
   needs_manual_verification: false,
 };

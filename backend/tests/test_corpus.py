@@ -84,3 +84,23 @@ def test_all_obligation_rows_follow_data_readme_rules():
 
     assert tracks_present == VALID_TRACKS
 
+
+
+def test_no_row_cites_revoked_regulations() -> None:
+    """PP 5/2021 (revoked by PP 28/2025) and Perban BKPM 3/4/5 2021 (revoked by Permen 5/2025)."""
+    import csv
+    import glob
+    import re
+    from pathlib import Path
+
+    data_dir = Path(__file__).resolve().parents[2] / "data"
+    revoked = re.compile(
+        r"PP No\. 5 Tahun 2021|Peraturan BKPM No\. [345] Tahun 2021", re.IGNORECASE
+    )
+    offenders = []
+    for path in glob.glob(str(data_dir / "obligations_*.csv")):
+        with open(path, encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh):
+                if revoked.search(row["source_article"]):
+                    offenders.append(row["obligation_id"])
+    assert offenders == []
