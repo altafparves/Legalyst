@@ -258,11 +258,11 @@ def _generate_grounded_json(
     provider = os.environ.get("LLM_PROVIDER", "gemini").strip().lower() or "gemini"
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     gemini_primary = os.environ.get(
-        "GEMINI_CHAT_MODEL", "gemini-2.5-flash"
-    ).strip() or ("gemini-2.5-flash")
+        "GEMINI_CHAT_MODEL", "gemini-3.5-flash-lite"
+    ).strip() or ("gemini-3.5-flash-lite")
     gemini_fallback = os.environ.get(
-        "GEMINI_FALLBACK_MODEL", "gemini-2.5-flash-lite"
-    ).strip() or ("gemini-2.5-flash-lite")
+        "GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"
+    ).strip() or ("gemini-3.8-flash")
     openrouter_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     openrouter_base = (
         os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").strip()
@@ -271,7 +271,7 @@ def _generate_grounded_json(
     openrouter_model = os.environ.get(
         "OPENROUTER_MODEL", "google/gemini-2.5-flash"
     ).strip() or ("google/gemini-2.5-flash")
-    total_timeout = float(os.environ.get("LLM_TIMEOUT_SECONDS", "8.0"))
+    total_timeout = float(os.environ.get("LLM_TIMEOUT_SECONDS", "20.0"))
 
     if provider == "openrouter":
         attempts: list[tuple[str, str]] = [
