@@ -80,3 +80,37 @@ def test_chat_context_ranks_question_matches_first():
     # No keyword overlap keeps the original order.
     same = _rank_by_question("xyzzy", rows, lambda r: r["content"])
     assert [r["obligation_id"] for r in same] == ["HALAL-001", "SPT-001", "OSS-004"]
+
+
+def test_keyword_fallback_is_flagged_and_never_looks_confident(monkeypatch):
+    from app.services import profiler
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    candidates, mode = profiler.match_kbli_with_mode(
+        "Saya produksi kue kering dan roti di rumah, dikemas lalu dijual online"
+    )
+    assert mode == "keyword"
+    assert len(candidates) == 3
+    assert all(c.score <= profiler.LEXICAL_MAX_SCORE < 0.5 for c in candidates)
+
+
+def test_match_endpoint_reports_mode(client, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    res = client.post(
+        "/api/v1/profiler/match", json={"description": "Saya jual nasi goreng keliling di Depok"}
+    )
+    assert res.status_code == 200
+    assert res.json()["mode"] == "keyword"
+
+
+def test_profile_text_rejects_markup():
+    from pydantic import ValidationError
+
+    from app.schemas import BusinessProfileUpsertRequest
+
+    ok = {"business_name": "Warung Uda", "description": "Rumah makan Padang di Depok", "kbli_code": "56101"}
+    assert BusinessProfileUpsertRequest(**ok).business_name == "Warung Uda"
+    for field in ("business_name", "location", "description"):
+        bad = {**ok, field: "<script>alert(1)</script> Depok"}
+        with pytest.raises(ValidationError):
+            BusinessProfileUpsertRequest(**bad)

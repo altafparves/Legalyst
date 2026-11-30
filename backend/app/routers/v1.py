@@ -29,7 +29,7 @@ from app.services.documents import (
     render_document_pdf_bytes,
 )
 from app.services.kbli import get_kbli_entry
-from app.services.profiler import match_kbli, search_kbli
+from app.services.profiler import match_kbli_with_mode, search_kbli
 
 optional_oauth2 = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
 
@@ -61,8 +61,8 @@ def get_optional_user(
 )
 def profiler_match(payload: ProfilerMatchRequest) -> ProfilerMatchResponse:
     """Return Top-3 KBLI 2025 candidates with confidence scores and risk tiers (FR 2)."""
-    candidates = match_kbli(payload.description)
-    return ProfilerMatchResponse(candidates=candidates, kbli_version="2025")
+    candidates, mode = match_kbli_with_mode(payload.description)
+    return ProfilerMatchResponse(candidates=candidates, kbli_version="2025", mode=mode)
 
 
 @router.get(

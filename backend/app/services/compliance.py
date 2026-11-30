@@ -723,8 +723,8 @@ def answer_compliance_question(
             s = str(cid).strip()
             if s in pool and s not in cids:
                 cids.append(s)
-    if not cids:
-        cids = [c["obligation_id"] for c in ctx[:3]]
+    # No citation from the model means the answer is not grounded in a row (e.g. an
+    # off-topic question), so show none rather than unrelated ones.
     cits = [
         ChatCitation(
             obligation_id=o,

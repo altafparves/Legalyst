@@ -63,6 +63,7 @@ export function BusinessProfiler() {
   const [candidates, setCandidates] = useState<KbliCandidate[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [lowMatch, setLowMatch] = useState(false);
+  const [keywordMode, setKeywordMode] = useState(false);
   const [searchStep, setSearchStep] = useState(0);
 
   // Prefill once from an existing profile ("Ubah profil usaha"); it may hydrate after mount.
@@ -109,6 +110,7 @@ export function BusinessProfiler() {
       const top = result.candidates[0];
       const low = !top || top.confidence < LOW_MATCH;
       setLowMatch(low);
+      setKeywordMode(result.mode === "keyword");
       setSelected(top?.code ?? null);
       setStep(low ? "manual" : "pick");
     } catch (error) {
@@ -198,6 +200,11 @@ export function BusinessProfiler() {
               ? "Cerita Anda belum cocok dengan satu jenis usaha. Cari sendiri kode jenis usaha (KBLI) yang paling dekat, atau ubah cerita Anda."
               : "Cari kode jenis usaha (KBLI) yang paling dekat dengan usaha Anda."}
           </p>
+          {keywordMode && (
+            <p className="text-body-2 text-text-secondary">
+              Pencocokan otomatis sedang tidak tersedia, jadi saran hanya berdasarkan kata kunci. Silakan cari sendiri kodenya.
+            </p>
+          )}
         </div>
         <Button variant="outline" className="w-full" onClick={() => setStep("describe")}>
           Ubah cerita

@@ -51,21 +51,39 @@ def _load_cached_vectors():
     return np.load(VECTORS_PATH)
 
 
+# Keyword matching cannot judge meaning, so it must never look like a confident match.
+# The UI treats scores below 0.5 as "not sure" and sends the user to manual search.
+LEXICAL_MAX_SCORE = 0.45
+
+
 def _lexical_fallback(description: str, entries: list[KbliEntry]) -> list[KbliCandidate]:
-    """Deterministic lexical fallback when GEMINI_API_KEY is not configured (e.g., CI)."""
+    """Keyword fallback used when no embedding is available (no key, quota, or network)."""
+    import math
+
     raw_tokens = set(re.findall(r"\w+", description.lower()))
     tokens = (raw_tokens - _STOPWORDS_ID) or raw_tokens
+    entry_tokens = [
+        (
+            entry,
+            set(re.findall(r"\w+", f"{entry.judul} {entry.deskripsi}".lower())),
+            set(re.findall(r"\w+", entry.judul.lower())),
+        )
+        for entry in entries
+    ]
+    # Rare words (e.g. "padang", "pecel") say more than common ones (e.g. "masakan", "usaha").
+    n = max(len(entry_tokens), 1)
+    idf = {
+        t: math.log(1 + n / (1 + sum(1 for _, body, _ in entry_tokens if t in body)))
+        for t in tokens
+    }
+    total = sum(idf.values()) or 1.0
     scored: list[tuple[float, KbliEntry]] = []
-    for entry in entries:
-        haystack = f"{entry.judul} {entry.deskripsi}".lower()
-        entry_tokens = set(re.findall(r"\w+", haystack))
-        overlap = len(tokens & entry_tokens)
-        title_overlap = len(tokens & set(re.findall(r"\w+", entry.judul.lower())))
-        raw_score = (overlap + 2.5 * title_overlap) / max(len(tokens), 1)
-        score = round(min(max(raw_score, 0.15), 0.99), 2)
+    for entry, body, title in entry_tokens:
+        raw = sum(idf[t] for t in tokens & body) + 1.5 * sum(idf[t] for t in tokens & title)
+        score = round(min(max(raw / (2.5 * total), 0.05), 1.0) * LEXICAL_MAX_SCORE, 2)
         scored.append((score, entry))
 
-    scored.sort(key=lambda item: (item[0], item[1].kode == "10794"), reverse=True)
+    scored.sort(key=lambda item: item[0], reverse=True)
     return [
         KbliCandidate(
             kode=entry.kode,
@@ -80,6 +98,11 @@ def _lexical_fallback(description: str, entries: list[KbliEntry]) -> list[KbliCa
 
 def match_kbli(description: str) -> list[KbliCandidate]:
     """Return Top-3 KBLI 2025 candidates for a Bahasa Indonesia business description."""
+    return match_kbli_with_mode(description)[0]
+
+
+def match_kbli_with_mode(description: str) -> tuple[list[KbliCandidate], str]:
+    """Like `match_kbli`, also returning "semantic" (embeddings) or "keyword" (fallback)."""
     catalog = load_kbli_catalog()
     entries = list(catalog.values())
 
@@ -105,11 +128,11 @@ def match_kbli(description: str) -> list[KbliCandidate]:
                             risk_tier=entries[int(i)].default_risk_tier,
                         )
                         for i in top_idx
-                    ]
+                    ], "semantic"
             except Exception:
                 pass
 
-    return _lexical_fallback(description, entries)
+    return _lexical_fallback(description, entries), "keyword"
 
 
 

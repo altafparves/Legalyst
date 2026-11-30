@@ -121,6 +121,10 @@ class ProfilerMatchResponse(BaseModel):
         description="Top-3 KBLI 2025 candidates ordered by score descending (FR 2)."
     )
     kbli_version: str = Field(default="2025")
+    mode: Literal["semantic", "keyword"] = Field(
+        default="semantic",
+        description='"keyword" means the AI embedding was unavailable and a weaker keyword match was used.',
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -167,6 +171,15 @@ class BusinessProfileUpsertRequest(BaseModel):
         default=False,
         description="True when the user manually searched/overrode the AI-suggested KBLI code (FR 3).",
     )
+
+
+    @field_validator("business_name", "location", "description", mode="after")
+    @classmethod
+    def _no_markup(cls, value: str | None) -> str | None:
+        # These strings are printed into PDFs and rendered in the UI; markup has no valid use here.
+        if value is not None and ("<" in value or ">" in value):
+            raise ValueError("Teks tidak boleh mengandung karakter < atau >")
+        return value
 
 
 class BusinessProfileResponse(BaseModel):
