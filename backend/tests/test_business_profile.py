@@ -94,6 +94,49 @@ def test_upsert_and_get_business_profile_with_valid_kbli():
     assert get_res.json()["is_manual_override"] is True
 
 
+def _profile_payload(**extra):
+    return {
+        "business_name": "Keripik Pisang Bu Siti",
+        "description": "Saya memproduksi keripik pisang aneka rasa dari dapur rumah.",
+        "kbli_code": "10794",
+        **extra,
+    }
+
+
+def test_business_profile_location_roundtrip_update_and_default_null():
+    headers = get_auth_headers("lokasi@umkm.id")
+    res = client.post("/api/v1/business-profile", json=_profile_payload(), headers=headers)
+    assert res.status_code == 200
+    assert res.json()["location"] is None
+
+    res = client.post(
+        "/api/v1/business-profile",
+        json=_profile_payload(location="  Sleman, DI Yogyakarta  "),
+        headers=headers,
+    )
+    assert res.json()["location"] == "Sleman, DI Yogyakarta"
+    got = client.get("/api/v1/business-profile", headers=headers)
+    assert got.json()["location"] == "Sleman, DI Yogyakarta"
+
+    res = client.post(
+        "/api/v1/business-profile",
+        json=_profile_payload(location="Bantul, DI Yogyakarta"),
+        headers=headers,
+    )
+    assert res.json()["location"] == "Bantul, DI Yogyakarta"
+
+    res = client.post("/api/v1/business-profile", json=_profile_payload(location="   "), headers=headers)
+    assert res.json()["location"] is None
+
+
+def test_business_profile_location_rejects_over_255_chars():
+    headers = get_auth_headers("lokasi2@umkm.id")
+    res = client.post(
+        "/api/v1/business-profile", json=_profile_payload(location="x" * 256), headers=headers
+    )
+    assert res.status_code == 422
+
+
 def test_upsert_business_profile_rejects_unknown_kbli_code():
     headers = get_auth_headers("invalid@umkm.id")
     payload = {

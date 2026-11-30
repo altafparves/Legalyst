@@ -122,6 +122,12 @@ class BusinessProfileUpsertRequest(BaseModel):
             "Saya memproduksi keripik pisang aneka rasa dari dapur rumah dan menjualnya ke warung sekitar."
         ],
     )
+    location: str | None = Field(
+        default=None,
+        max_length=255,
+        description="Free-text business location, e.g. 'Sleman, DI Yogyakarta'.",
+        examples=["Sleman, DI Yogyakarta"],
+    )
     kbli_code: str = Field(
         pattern=r"^\d{5}$",
         description="Confirmed or manually overridden 5-digit KBLI 2025 code (FR 3).",
@@ -146,6 +152,7 @@ class BusinessProfileResponse(BaseModel):
     user_id: int
     business_name: str
     description: str
+    location: str | None = None
     kbli_code: str
     kbli_title: str
     business_scale: BusinessScale = "mikro"
