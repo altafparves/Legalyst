@@ -192,3 +192,50 @@ def test_derive_title_never_contains_obligation_id() -> None:
     long_text = "Mendaftarkan dan memperoleh Nomor Induk Berusaha melalui Sistem OSS-RBA sebagai identitas pelaku usaha."
     title = compliance._derive_title("OSS-001", "OSS", long_text)
     assert "OSS-001" not in title and len(title) <= 80
+
+
+def test_first_sentence_does_not_cut_at_abbreviations() -> None:
+    from app.services.compliance import _first_sentence
+
+    text = "Wajib NIB sesuai PP No. 28 Tahun 2025 Pasal 131. Kemudian isi SPPL."
+    assert _first_sentence(text) == "Wajib NIB sesuai PP No. 28 Tahun 2025 Pasal 131"
+
+
+def test_answer_empty_after_id_stripping_uses_fallback(monkeypatch) -> None:
+    import json
+    from unittest.mock import patch
+
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    from app.services import compliance
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fake")
+    compliance.clear_checklist_cache()
+    with patch.object(
+        compliance,
+        "_generate_grounded_json",
+        return_value={"answer": "[OSS-001]", "cited_obligation_ids": ["OSS-001"]},
+    ):
+        res = TestClient(app).post(
+            "/api/v1/chat/ask",
+            json={"question": "Apa syarat NIB?", "kbli_code": "56101"},
+        )
+    body = res.json()
+    assert res.status_code == 200
+    assert "OSS-001" not in body["answer"]
+    assert "hal-hal utama" in body["answer"]  # grouped fallback, not an empty shell
+    assert json.dumps(body["citations"])
+
+
+def test_generate_checklist_rolls_back_when_obligation_query_fails() -> None:
+    from unittest.mock import MagicMock
+
+    from app.services import compliance
+
+    db = MagicMock()
+    db.query.side_effect = RuntimeError("column obligations.title does not exist")
+    compliance.clear_checklist_cache()
+    res = compliance.generate_checklist(db, "56101")
+    db.rollback.assert_called_once()
+    assert res.obligations  # CSV fallback still answers

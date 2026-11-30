@@ -493,6 +493,12 @@ def generate_checklist(
     try:
         db_rows = db.query(Obligation).all()
     except Exception:
+        # A failed query leaves a Postgres transaction aborted; clear it so later
+        # queries on this session (and the CSV fallback below) still work.
+        try:
+            db.rollback()
+        except Exception:
+            pass
         db_rows = []
 
     raw_rows: list[dict[str, str | None]] = []
@@ -651,7 +657,8 @@ def _select_diverse_context(
 
 
 def _first_sentence(text: str) -> str:
-    return text.split(". ")[0].strip().rstrip(".")
+    # Split at a sentence end only: ". " followed by a capital letter, so "PP No. 28" stays whole.
+    return re.split(r"(?<=[a-z0-9)])\.\s+(?=[A-Z])", text.strip(), maxsplit=1)[0].rstrip(".")
 
 
 def _build_deterministic_chat_fallback(
@@ -749,6 +756,8 @@ def answer_compliance_question(
     if not parsed or not str(parsed.get("answer") or "").strip():
         return _build_deterministic_chat_fallback(checklist=checklist)
     ans = _strip_obligation_ids(str(parsed["answer"]))
+    if not ans.strip():
+        return _build_deterministic_chat_fallback(checklist=checklist)
     if kbli_code and kbli_code not in ans:
         ans = f"Untuk KBLI {kbli_code} ({checklist.kbli_title}): {ans}"
     raw_ids = parsed.get("cited_obligation_ids")
