@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { groupObligations } from "@/lib/checklist-groups";
+import { groupObligations, hasDocument } from "@/lib/checklist-groups";
 import type { Obligation } from "@/lib/compliance";
 
 const ob = (id: string, track: Obligation["track"], verify = false) =>
@@ -16,4 +16,8 @@ test("track filter and empty input", () => {
   const g = groupObligations([ob("a", "OSS"), ob("b", "PIRT")], new Set(), "PIRT");
   expect(g.todo.map((o) => o.obligation_id)).toEqual(["b"]);
   expect(groupObligations([], new Set())).toEqual({ todo: [], verify: [], finished: [] });
+});
+
+test("hasDocument by track", () => {
+  expect(["OSS", "PIRT", "HALAL", "SPT"].map((t) => hasDocument(ob("x", t as Obligation["track"])))).toEqual([true, true, true, false]);
 });

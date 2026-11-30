@@ -49,3 +49,7 @@ export async function fetchBusinessProfile(): Promise<BusinessProfile | null> {
     throw e;
   }
 }
+
+export function kbliLine(p: BusinessProfile) {
+  return `Kode jenis usaha (KBLI): ${p.kbli.code} · Skala mikro${p.location ? ` · ${p.location}` : ""}`;
+}

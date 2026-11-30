@@ -10,7 +10,7 @@ vi.mock("@/lib/api", () => {
 });
 
 import { ApiError, apiFetch } from "@/lib/api";
-import { fetchBusinessProfile, profileFromApi, profileToApiBody } from "@/lib/business-profile";
+import { fetchBusinessProfile, kbliLine, profileFromApi, profileToApiBody } from "@/lib/business-profile";
 
 const base = {
   business_name: "Dapur Mak Nyuss",
@@ -41,5 +41,13 @@ describe("business profile helpers", () => {
   it("returns null on 404", async () => {
     vi.mocked(apiFetch).mockRejectedValueOnce(new ApiError(404, "nope"));
     expect(await fetchBusinessProfile()).toBeNull();
+  });
+});
+
+describe("kbliLine", () => {
+  it("drops the location part when missing", () => {
+    const base = { description: "x", kbli: { code: "10794", title: "t" } };
+    expect(kbliLine(base)).toBe("Kode jenis usaha (KBLI): 10794 · Skala mikro");
+    expect(kbliLine({ ...base, location: "Sleman" })).toBe("Kode jenis usaha (KBLI): 10794 · Skala mikro · Sleman");
   });
 });

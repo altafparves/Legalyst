@@ -10,3 +10,10 @@ export function groupObligations(obligations: Obligation[], done: Set<string>, t
   }
   return g;
 }
+
+export const TRACK_TAG: Record<ObligationTrack, string> = { OSS: "OSS-RBA", PIRT: "PIRT", HALAL: "Halal", SPT: "SPT" };
+
+// shortcut: no obligation-to-document mapping in the data, so this goes by track; upgrade when the API returns one.
+export function hasDocument(o: Obligation) {
+  return o.track !== "SPT";
+}
