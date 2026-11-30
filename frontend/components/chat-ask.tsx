@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { useBusinessProfile } from "@/components/business-profile-provider";
+import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
@@ -78,6 +79,8 @@ export function ChatAsk() {
           <p className="text-body-2 text-text-secondary">{result.disclaimer}</p>
         </section>
       )}
+
+      {!result && <DisclaimerBanner />}
     </div>
   );
 }

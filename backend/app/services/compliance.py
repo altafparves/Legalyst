@@ -17,6 +17,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -595,29 +596,89 @@ def generate_checklist(
     )
 
 
+_ID_TOKEN_RE = re.compile(r"\s*\[?\b(?:OSS|PIRT|HALAL|SPT)-\d{3}\b\]?")
+_TRACK_LABEL: dict[str, str] = {
+    "OSS": "Perizinan usaha (NIB, Sertifikat Standar, SLHS)",
+    "PIRT": "Izin produksi pangan rumahan (P-IRT)",
+    "HALAL": "Sertifikasi halal",
+    "SPT": "Pajak (PPh Final dan SPT)",
+}
+
+
+def _strip_obligation_ids(text: str) -> str:
+    """Remove internal obligation IDs such as [HALAL-001] from text shown to users."""
+    cleaned = _ID_TOKEN_RE.sub("", text)
+    cleaned = re.sub(r"\(\s*\)", "", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    return re.sub(r"\s+([.,;:])", r"\1", cleaned).strip()
+
+
+def _dedupe_citations(cits: list[ChatCitation]) -> list[ChatCitation]:
+    seen: set[tuple[str, str]] = set()
+    unique: list[ChatCitation] = []
+    for c in cits:
+        key = (c.source_article, c.source_url)
+        if key not in seen:
+            seen.add(key)
+            unique.append(c)
+    return unique
+
+
+def _select_diverse_context(
+    pool: dict[str, dict[str, str]], per_track: int = 2, max_total: int = 8
+) -> list[dict[str, str]]:
+    """Pick context so every track present gets slots; OSS first. Track = obligation_id prefix."""
+    chosen: list[dict[str, str]] = []
+    counts: dict[str, int] = {}
+    for item in pool.values():
+        track = item["obligation_id"].split("-")[0]
+        if counts.get(track, 0) < per_track and len(chosen) < max_total:
+            counts[track] = counts.get(track, 0) + 1
+            chosen.append(item)
+    for item in pool.values():
+        if len(chosen) >= max_total:
+            break
+        if item not in chosen:
+            chosen.append(item)
+    order = {t: i for i, t in enumerate(ALL_TRACKS)}
+    chosen.sort(key=lambda c: order.get(c["obligation_id"].split("-")[0], len(order)))
+    return chosen
+
+
+def _first_sentence(text: str) -> str:
+    return text.split(". ")[0].strip().rstrip(".")
+
+
 def _build_deterministic_chat_fallback(
     *, checklist: ChecklistResponse
 ) -> ChatAskResponse:
-    top_items = checklist.obligations[:3]
-    citations = [
-        ChatCitation(
-            obligation_id=i.obligation_id,
-            source_article=i.source_article,
-            source_url=i.source_url,
-        )
-        for i in top_items
-    ]
-    if top_items:
-        bullets = [
-            f"- [{i.obligation_id}] {i.requirement_text} (Dasar hukum: {i.source_article})"
-            for i in top_items
-        ]
+    """Grouped, ID-free answer used when no LLM is reachable."""
+    shown: list[ChecklistItem] = []
+    lines: list[str] = []
+    for track in ALL_TRACKS:
+        items = [i for i in checklist.obligations if i.track == track][:2]
+        if not items:
+            continue
+        shown.extend(items)
+        lines.append(f"{_TRACK_LABEL[track]}:")
+        lines.extend(f"- {i.title}: {_first_sentence(i.requirement_text)}." for i in items)
+    if shown:
         answer = (
-            f"Berdasarkan korpus regulasi untuk KBLI {checklist.kbli_code} ({checklist.kbli_title}, risiko {checklist.risk_tier}):\n"
-            + "\n".join(bullets)
+            f"Untuk usaha KBLI {checklist.kbli_code} ({checklist.kbli_title}, risiko {checklist.risk_tier}), "
+            "hal-hal utama yang perlu Anda urus:\n" + "\n".join(lines)
         )
     else:
         answer = "Belum ditemukan klausa regulasi spesifik di korpus yang ter-ingest untuk pertanyaan ini. Silakan periksa kembali kode KBLI atau portal resmi OSS-RBA."
+    citations = _dedupe_citations(
+        [
+            ChatCitation(
+                obligation_id=i.obligation_id,
+                source_article=i.source_article,
+                source_url=i.source_url,
+            )
+            for i in shown
+        ]
+    )
     return ChatAskResponse(
         answer=answer, citations=citations, disclaimer=LEGAL_DISCLAIMER_ID
     )
@@ -633,7 +694,7 @@ def answer_compliance_question(
         if kbli_code
         else question
     )
-    chunks = _retrieve_regulation_chunks(db=db, query_text=rq, limit=5)
+    chunks = _retrieve_regulation_chunks(db=db, query_text=rq, limit=10)
     pool: dict[str, dict[str, str]] = {}
     for c in chunks:
         oid = c["obligation_id"]
@@ -655,8 +716,17 @@ def answer_compliance_question(
             }
     if not pool:
         return _build_deterministic_chat_fallback(checklist=checklist)
-    sys_p = 'Anda adalah asisten kepatuhan regulasi UMKM Indonesia (Legalyst). Jawab pertanyaan pengguna HANYA berdasarkan potongan regulasi resmi yang diberikan.\nATURAN KETAT:\n1. Gunakan bahasa Indonesia yang jelas, ringkas, dan praktis untuk pemilik UMKM.\n2. Setiap klaim hukum WAJIB merujuk pada obligation_id dan source_article dari konteks.\n3. DILARANG mengarang pasal, nomor peraturan, tautan, atau kewajiban di luar konteks.\n4. Jika informasi yang ditanyakan tidak tersedia dalam potongan regulasi yang diberikan, nyatakan secara eksplisit bahwa regulasi tersebut belum tersedia di korpus saat ini.\n5. Balas HANYA dengan JSON valid berbentuk: {"answer": "jawaban lengkap dalam Bahasa Indonesia...", "cited_obligation_ids": ["OSS-001", ...]}.'
-    ctx = list(pool.values())[:6]
+    sys_p = (
+        "Anda adalah asisten kepatuhan regulasi UMKM Indonesia (Legalyst). Jawab pertanyaan pengguna HANYA berdasarkan potongan regulasi resmi yang diberikan.\n"
+        "ATURAN KETAT:\n"
+        "1. Gunakan bahasa Indonesia yang jelas, ringkas, dan praktis untuk pemilik UMKM.\n"
+        "2. Sebut dasar hukum dengan nama peraturan dan pasalnya (source_article). JANGAN menulis kode obligation_id (misalnya OSS-001 atau HALAL-001) di dalam jawaban.\n"
+        "3. DILARANG mengarang pasal, nomor peraturan, tautan, atau kewajiban di luar konteks.\n"
+        "4. Jika informasi yang ditanyakan tidak tersedia dalam potongan regulasi yang diberikan, nyatakan secara eksplisit bahwa regulasi tersebut belum tersedia di korpus saat ini.\n"
+        "5. Susun jawaban terstruktur dalam teks polos (tanpa tabel, tanpa tebal/heading markdown): kelompokkan per jenis izin, mis. perizinan usaha/NIB, sertifikat higiene sanitasi, halal, pajak, dengan poin singkat berawalan '- '. Jika pengguna bertanya izin apa saja, cakup semua jenis izin yang ada di konteks.\n"
+        '6. Balas HANYA dengan JSON valid berbentuk: {"answer": "jawaban lengkap dalam Bahasa Indonesia...", "cited_obligation_ids": ["OSS-001", ...]}.'
+    )
+    ctx = _select_diverse_context(pool)
     usr_p = {
         "question": question,
         "kbli_context": {
@@ -673,7 +743,7 @@ def answer_compliance_question(
     )
     if not parsed or not str(parsed.get("answer") or "").strip():
         return _build_deterministic_chat_fallback(checklist=checklist)
-    ans = str(parsed["answer"]).strip()
+    ans = _strip_obligation_ids(str(parsed["answer"]))
     if kbli_code and kbli_code not in ans:
         ans = f"Untuk KBLI {kbli_code} ({checklist.kbli_title}): {ans}"
     raw_ids = parsed.get("cited_obligation_ids")
@@ -685,13 +755,15 @@ def answer_compliance_question(
                 cids.append(s)
     if not cids:
         cids = [c["obligation_id"] for c in ctx[:3]]
-    cits = [
-        ChatCitation(
-            obligation_id=o,
-            source_article=pool[o]["source_article"],
-            source_url=pool[o]["source_url"],
-        )
-        for o in cids
-        if pool[o]["source_article"] and pool[o]["source_url"]
-    ]
+    cits = _dedupe_citations(
+        [
+            ChatCitation(
+                obligation_id=o,
+                source_article=pool[o]["source_article"],
+                source_url=pool[o]["source_url"],
+            )
+            for o in cids
+            if pool[o]["source_article"] and pool[o]["source_url"]
+        ]
+    )
     return ChatAskResponse(answer=ans, citations=cits, disclaimer=LEGAL_DISCLAIMER_ID)

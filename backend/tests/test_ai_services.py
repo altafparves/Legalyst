@@ -154,7 +154,9 @@ def test_llm_timeout_and_failure_falls_back_cleanly(
         )
 
     assert res_secondary.status_code == 200
-    assert "OSS-001" in res_secondary.json()["answer"]
+    answer = res_secondary.json()["answer"]
+    assert "Kewajiban dasar NIB tetap berlaku" in answer  # fallback provider answered
+    assert "OSS-001" not in answer  # internal IDs are stripped
 
     compliance.clear_checklist_cache()
     with (

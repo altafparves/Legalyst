@@ -92,3 +92,81 @@ def test_chat_ask_deterministic_fallback_without_api_keys(
         assert cit["obligation_id"]
         assert cit["source_article"]
         assert cit["source_url"].startswith("https://")
+
+
+ID_PATTERN = r"\b(?:OSS|PIRT|HALAL|SPT)-\d{3}\b"
+
+
+def _pool(*ids: str) -> dict[str, dict[str, str]]:
+    return {i: {"obligation_id": i, "content": f"isi {i}", "source_article": "a", "source_url": "https://x"} for i in ids}
+
+
+def test_diverse_context_covers_all_tracks() -> None:
+    pool = _pool("HALAL-001", "HALAL-002", "HALAL-003", "HALAL-004", "HALAL-005", "HALAL-006", "OSS-004", "PIRT-001")
+    ctx = compliance._select_diverse_context(pool)
+    tracks = {c["obligation_id"].split("-")[0] for c in ctx}
+    assert tracks == {"HALAL", "OSS", "PIRT"}
+    assert len(ctx) <= 8
+    assert [c["obligation_id"].split("-")[0] for c in ctx][0] == "OSS"  # OSS first
+
+
+def test_strip_obligation_ids() -> None:
+    assert compliance._strip_obligation_ids("Wajib [HALAL-001] dan OSS-004 ya") == "Wajib dan ya"
+
+
+def test_dedupe_citations_by_article_and_url() -> None:
+    from app.schemas import ChatCitation
+
+    cits = [
+        ChatCitation(obligation_id="HALAL-001", source_article="UU 33/2014", source_url="https://u"),
+        ChatCitation(obligation_id="HALAL-002", source_article="UU 33/2014", source_url="https://u"),
+        ChatCitation(obligation_id="OSS-004", source_article="PP 28/2025", source_url="https://v"),
+    ]
+    assert [c.obligation_id for c in compliance._dedupe_citations(cits)] == ["HALAL-001", "OSS-004"]
+
+
+def test_chat_answer_has_no_ids_and_deduped_citations(monkeypatch: pytest.MonkeyPatch) -> None:
+    import re
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key")
+    chunks = [
+        {"obligation_id": f"HALAL-00{n}", "content": "halal", "source_article": "UU No. 33 Tahun 2014", "source_url": "https://halal.example/uu"}
+        for n in (1, 2, 3)
+    ]
+    answer = json.dumps(
+        {"answer": "Wajib bersertifikat halal [HALAL-001] dan NIB (OSS-004).", "cited_obligation_ids": ["HALAL-001", "HALAL-002", "HALAL-003"]}
+    )
+    with (
+        patch.object(compliance, "_retrieve_regulation_chunks", return_value=chunks),
+        patch.object(compliance, "_call_gemini_json", return_value=answer),
+    ):
+        body = client.post(
+            "/api/v1/chat/ask",
+            json={"question": "apa saja izin warung makan nasi padang", "kbli_code": "56101"},
+        ).json()
+    assert not re.search(ID_PATTERN, body["answer"])
+    keys = [(c["source_article"], c["source_url"]) for c in body["citations"]]
+    assert len(keys) == len(set(keys))
+
+
+def test_chat_fallback_without_llm_groups_by_track_without_ids(monkeypatch: pytest.MonkeyPatch) -> None:
+    import re
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    body = client.post(
+        "/api/v1/chat/ask",
+        json={"question": "apa saja izin warung makan nasi padang", "kbli_code": "56101"},
+    ).json()
+    assert not re.search(ID_PATTERN, body["answer"])
+    assert "Perizinan usaha" in body["answer"] and "halal" in body["answer"].lower()
+    keys = [(c["source_article"], c["source_url"]) for c in body["citations"]]
+    assert len(keys) == len(set(keys)) and keys
+
+
+def test_chat_fallback_empty_pool() -> None:
+    from app.schemas import ChecklistResponse
+
+    empty = ChecklistResponse(kbli_code="10794", kbli_title="x", business_scale="mikro", risk_tier="rendah", obligations=[], tracks={})
+    out = compliance._build_deterministic_chat_fallback(checklist=empty)
+    assert "Belum ditemukan" in out.answer and out.citations == []
