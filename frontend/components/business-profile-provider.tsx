@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useState,
   useSyncExternalStore,
 } from "react";
 
@@ -18,6 +19,8 @@ type BusinessProfileContextValue = {
   profile: BusinessProfile | null;
   /** false selama render server/hidrasi, sebelum sessionStorage terbaca. */
   hydrated: boolean;
+  /** hydrated and no API profile fetch pending, so "no profile" is final. */
+  ready: boolean;
   setProfile: (profile: BusinessProfile | null) => void;
 };
 
@@ -73,6 +76,9 @@ export function BusinessProfileProvider({ children }: { children: React.ReactNod
   const profile = useMemo(() => parse(raw), [raw]);
   const hydrated = raw !== SERVER_SNAPSHOT;
   const { token, hydrated: authHydrated } = useAuthToken();
+  const [settledFor, setSettledFor] = useState<string | null>(null);
+  const ready =
+    hydrated && authHydrated && (Boolean(profile) || !apiConfigured || !token || settledFor === token);
 
   const setProfile = useCallback((next: BusinessProfile | null) => {
     writeRaw(next ? JSON.stringify(next) : null);
@@ -87,6 +93,9 @@ export function BusinessProfileProvider({ children }: { children: React.ReactNod
       })
       .catch(() => {
         // 404 (no saved profile yet) or transient error; user can still fill /onboarding
+      })
+      .finally(() => {
+        if (!cancelled) setSettledFor(token);
       });
     return () => {
       cancelled = true;
@@ -94,7 +103,7 @@ export function BusinessProfileProvider({ children }: { children: React.ReactNod
   }, [hydrated, authHydrated, token, profile]);
 
   return (
-    <BusinessProfileContext.Provider value={{ profile, hydrated, setProfile }}>
+    <BusinessProfileContext.Provider value={{ profile, hydrated, ready, setProfile }}>
       {children}
     </BusinessProfileContext.Provider>
   );
