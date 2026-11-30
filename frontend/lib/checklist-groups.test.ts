@@ -21,3 +21,11 @@ test("track filter and empty input", () => {
 test("hasDocument by track", () => {
   expect(["OSS", "PIRT", "HALAL", "SPT"].map((t) => hasDocument(ob("x", t as Obligation["track"])))).toEqual([true, true, true, false]);
 });
+
+test("todo is ordered NIB/OSS first, then PIRT, Halal, SPT, keeping input order inside a track", () => {
+  const g = groupObligations(
+    [ob("h1", "HALAL"), ob("s1", "SPT"), ob("p1", "PIRT"), ob("o2", "OSS"), ob("o1", "OSS"), ob("p2", "PIRT")],
+    new Set(),
+  );
+  expect(g.todo.map((o) => o.obligation_id)).toEqual(["o2", "o1", "p1", "p2", "h1", "s1"]);
+});

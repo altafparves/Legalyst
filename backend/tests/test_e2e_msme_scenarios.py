@@ -335,7 +335,8 @@ def test_rate_limit_429_and_timeout_hardening_across_all_ai_endpoints(
     )
     assert chk_res.status_code == 200
     oss_004 = next(i for i in chk_res.json()["obligations"] if i["obligation_id"] == "OSS-004")
-    assert oss_004["title"] == "NIB & Sertifikat Standar Katering"
+    assert oss_004["title"] == "Urus NIB dan Sertifikat Standar"  # corpus title wins
+    assert "OpenRouter" in oss_004["requirement_text"]  # summary still came from the fallback provider
 
     # 3. Checklist & Chat when ALL providers hit 429 -> deterministic fallback returns HTTP 200
     compliance.clear_checklist_cache()

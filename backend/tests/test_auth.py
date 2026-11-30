@@ -89,3 +89,20 @@ def test_login_with_wrong_password_fails():
 def test_me_without_token_fails():
     response = client.get("/auth/me")
     assert response.status_code == 401
+
+
+def test_register_email_is_case_insensitive():
+    client.post("/auth/register", json={"email": "Case.User@Example.com", "password": "password123"})
+    again = client.post(
+        "/auth/register", json={"email": "case.user@example.com", "password": "password123"}
+    )
+    assert again.status_code == 400
+
+
+def test_login_email_is_case_insensitive():
+    client.post("/auth/register", json={"email": "mixed.login@example.com", "password": "password123"})
+    resp = client.post(
+        "/auth/login", json={"email": "MIXED.Login@Example.com", "password": "password123"}
+    )
+    assert resp.status_code == 200
+    assert "access_token" in resp.json()

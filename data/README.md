@@ -7,6 +7,7 @@
 | Column | Required? | Format |
 |---|---|---|
 | `obligation_id` | Yes | `<TRACK>-<3-digit number>`, e.g. `OSS-001`, `PIRT-014`, `HALAL-003`, `SPT-007`. Unique across the whole table, not just within a track. |
+| `title` | Yes | Short, plain-Bahasa Indonesia heading the user sees on the checklist (max 60 characters). Start with a verb ("Urus…", "Daftar…"). Do not include the obligation ID or the track name. |
 | `track` | Yes | One of: `OSS`, `PIRT`, `HALAL`, `SPT`. |
 | `kbli_scope` | Yes | One or more KBLI 2025 5-digit codes, comma-separated (e.g. `10111,10112`), or `ALL` if the obligation applies to every KBLI code in scope. |
 | `business_scale` | Yes | One or more of `mikro`, `kecil`, comma-separated, or `ALL` if scale-independent. (MVP scope is micro + small only — don't add `menengah`/`besar` rows.) |

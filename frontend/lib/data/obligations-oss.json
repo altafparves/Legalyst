@@ -33,14 +33,14 @@
     "risk_tier": "rendah",
     "requirement_text": "Mendaftarkan dan memperoleh Nomor Induk Berusaha (NIB) melalui Sistem OSS-RBA sebagai identitas pelaku usaha sekaligus legalitas tunggal untuk memulai serta menjalankan kegiatan operasional dan komersial usaha.",
     "issuing_agency": "Kementerian Investasi dan Hilirisasi/BKPM",
-    "source_url": "https://peraturan.bpk.go.id/Details/161835/pp-no-5-tahun-2021",
-    "source_article": "PP No. 5 Tahun 2021 Pasal 12 ayat (1) dan ayat (2) jo. PP No. 28 Tahun 2025",
+    "source_url": "https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025",
+    "source_article": "PP No. 28 Tahun 2025 Pasal 130 dan Pasal 220 ayat (1)–(2)",
     "notes": "Untuk kegiatan usaha berisiko rendah yang dilakukan oleh UMK, NIB juga berlaku sebagai pintu masuk pernyataan mandiri pemenuhan SNI dan pernyataan mandiri jaminan produk halal."
   },
   {
     "obligation_id": "OSS-002",
     "track": "OSS",
-    "title": "Pernyataan SPPL yang menyatu dengan NIB",
+    "title": "Isi pernyataan pengelolaan lingkungan hidup",
     "kbli_scope": [
       "10307",
       "10308",
@@ -71,14 +71,14 @@
     "risk_tier": "rendah",
     "requirement_text": "Menyampaikan pernyataan kesanggupan pengelolaan dan pemantauan lingkungan hidup di Sistem OSS sehingga NIB yang diterbitkan berlaku sekaligus sebagai Surat Pernyataan Kesanggupan Pengelolaan dan Pemantauan Lingkungan Hidup (SPPL).",
     "issuing_agency": "Kementerian Investasi dan Hilirisasi/BKPM / Kementerian Lingkungan Hidup",
-    "source_url": "https://peraturan.bpk.go.id/Details/168903/peraturan-bkpm-no-4-tahun-2021",
-    "source_article": "PP No. 5 Tahun 2021 Pasal 194 ayat (2) jo. Peraturan BKPM No. 4 Tahun 2021 Pasal 31 ayat (16), Pasal 37 ayat (1)–(3), dan Lampiran IV",
+    "source_url": "https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025",
+    "source_article": "PP No. 28 Tahun 2025 Pasal 220 ayat (2) jo. Permen Investasi dan Hilirisasi/BKPM No. 5 Tahun 2025 Pasal 154 ayat (1)–(3)",
     "notes": "Berlaku bagi kegiatan usaha yang tidak termasuk wajib Amdal atau UKL-UPL; SPPL diintegrasikan langsung ke dalam NIB."
   },
   {
     "obligation_id": "OSS-003",
     "track": "OSS",
-    "title": "Pernyataan Mandiri K3L",
+    "title": "Setujui pernyataan mandiri K3L",
     "kbli_scope": [
       "10307",
       "10308",
@@ -109,14 +109,14 @@
     "risk_tier": "rendah",
     "requirement_text": "Menyetujui Pernyataan Mandiri Menjaga Keselamatan, Keamanan, Kesehatan, dan Pelestarian Fungsi Lingkungan (K3L) secara elektronik pada Sistem OSS saat pendaftaran NIB.",
     "issuing_agency": "Kementerian Investasi dan Hilirisasi/BKPM",
-    "source_url": "https://peraturan.bpk.go.id/Details/168903/peraturan-bkpm-no-4-tahun-2021",
-    "source_article": "Peraturan BKPM No. 4 Tahun 2021 Pasal 37 ayat (6) dan Lampiran III (Format Pernyataan Mandiri K3L)",
+    "source_url": "https://peraturan.bpk.go.id/Details/332573/permeninvesbkpm-no-5-tahun-2025",
+    "source_article": "Permen Investasi dan Hilirisasi/BKPM No. 5 Tahun 2025 Pasal 187 ayat (3) huruf a dan Pasal 188 ayat (3) huruf a",
     "notes": "Pernyataan mandiri K3L diterbitkan otomatis sebagai lampiran pendaftaran NIB pada Sistem OSS."
   },
   {
     "obligation_id": "OSS-004",
     "track": "OSS",
-    "title": "NIB dan Sertifikat Standar (pernyataan mandiri)",
+    "title": "Urus NIB dan Sertifikat Standar",
     "kbli_scope": [
       "10120",
       "10213",
@@ -138,14 +138,14 @@
     "risk_tier": "menengah rendah",
     "requirement_text": "Memperoleh Nomor Induk Berusaha (NIB) dan Sertifikat Standar melalui pengisian pernyataan mandiri kesanggupan memenuhi standar pelaksanaan kegiatan usaha di Sistem OSS sebagai dasar legalitas persiapan, operasional, dan komersial usaha.",
     "issuing_agency": "Kementerian Investasi dan Hilirisasi/BKPM",
-    "source_url": "https://peraturan.bpk.go.id/Details/161835/pp-no-5-tahun-2021",
-    "source_article": "PP No. 5 Tahun 2021 Pasal 13 ayat (1)–(4) dan Pasal 195 ayat (1) jo. Peraturan BKPM No. 4 Tahun 2021 Pasal 38 ayat (1) dan Lampiran V",
+    "source_url": "https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025",
+    "source_article": "PP No. 28 Tahun 2025 Pasal 131 ayat (1)–(3) dan Pasal 221 ayat (1)–(3) jo. Permen Investasi dan Hilirisasi/BKPM No. 5 Tahun 2025 Pasal 188 ayat (1)–(4)",
     "notes": "Sertifikat Standar untuk risiko menengah rendah terbit secara otomatis setelah pelaku usaha menyetujui pernyataan mandiri di Sistem OSS."
   },
   {
     "obligation_id": "OSS-005",
     "track": "OSS",
-    "title": "Isi formulir SPPL di Sistem OSS",
+    "title": "Isi SPPL (pengelolaan lingkungan hidup)",
     "kbli_scope": [
       "10120",
       "10213",
@@ -167,14 +167,14 @@
     "risk_tier": "menengah rendah",
     "requirement_text": "Mengisi formulir Surat Pernyataan Kesanggupan Pengelolaan dan Pemantauan Lingkungan Hidup (SPPL) di Sistem OSS (bagi kegiatan usaha yang tidak wajib UKL-UPL) untuk memperoleh NIB dan Sertifikat Standar.",
     "issuing_agency": "Kementerian Investasi dan Hilirisasi/BKPM / Kementerian Lingkungan Hidup",
-    "source_url": "https://peraturan.bpk.go.id/Details/168903/peraturan-bkpm-no-4-tahun-2021",
-    "source_article": "PP No. 5 Tahun 2021 Pasal 195 ayat (3) jo. Peraturan BKPM No. 4 Tahun 2021 Pasal 38 ayat (3)",
+    "source_url": "https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025",
+    "source_article": "PP No. 28 Tahun 2025 Pasal 221 ayat (3) jo. Permen Investasi dan Hilirisasi/BKPM No. 5 Tahun 2025 Pasal 154 ayat (1)–(2)",
     "notes": "Apabila skala/luas kegiatan usaha masuk kriteria wajib UKL-UPL, pelaku usaha wajib mengisi formulir UKL-UPL di Sistem OSS sesuai Pasal 38 ayat (2)."
   },
   {
     "obligation_id": "OSS-006",
     "track": "OSS",
-    "title": "NIB dan Sertifikat Standar belum terverifikasi",
+    "title": "Urus NIB dan Sertifikat Standar (perlu verifikasi)",
     "kbli_scope": [
       "10501",
       "11052",
@@ -189,14 +189,14 @@
     "risk_tier": "menengah tinggi",
     "requirement_text": "Memperoleh Nomor Induk Berusaha (NIB) dan Sertifikat Standar dengan tanda 'Belum Terverifikasi' melalui pengisian pernyataan kesanggupan memenuhi standar usaha dan formulir SPPL di Sistem OSS, yang hanya berlaku untuk kegiatan tahap persiapan usaha.",
     "issuing_agency": "Kementerian Investasi dan Hilirisasi/BKPM",
-    "source_url": "https://peraturan.bpk.go.id/Details/161835/pp-no-5-tahun-2021",
-    "source_article": "PP No. 5 Tahun 2021 Pasal 14 ayat (1), ayat (3)–(5), dan Pasal 196 ayat (1)–(3) jo. Peraturan BKPM No. 4 Tahun 2021 Pasal 39 ayat (1) dan ayat (6)–(7)",
+    "source_url": "https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025",
+    "source_article": "PP No. 28 Tahun 2025 Pasal 132 ayat (1), ayat (3)–(5), dan Pasal 222 ayat (1)–(3) jo. Permen Investasi dan Hilirisasi/BKPM No. 5 Tahun 2025 Pasal 189 ayat (4)–(7)",
     "notes": "Selama Sertifikat Standar belum terverifikasi, pelaku usaha hanya boleh melakukan tahap persiapan (pengadaan alat/sarana, SDM, dan pemenuhan standar usaha) dan belum boleh beroperasi komersial."
   },
   {
     "obligation_id": "OSS-007",
     "track": "OSS",
-    "title": "Verifikasi Sertifikat Standar sebelum beroperasi",
+    "title": "Unggah bukti pemenuhan standar usaha",
     "kbli_scope": [
       "10501",
       "11052",
@@ -211,14 +211,14 @@
     "risk_tier": "menengah tinggi",
     "requirement_text": "Mengunggah bukti pemenuhan standar kegiatan usaha melalui Sistem OSS dan lulus verifikasi dari Pemerintah Pusat atau Pemerintah Daerah sesuai kewenangan untuk memperoleh Sertifikat Standar Terverifikasi sebelum memulai kegiatan operasional dan/atau komersial.",
     "issuing_agency": "Kementerian Investasi dan Hilirisasi/BKPM / DPMPTSP",
-    "source_url": "https://peraturan.bpk.go.id/Details/161835/pp-no-5-tahun-2021",
-    "source_article": "PP No. 5 Tahun 2021 Pasal 14 ayat (2), ayat (6)–(7), dan Pasal 196 ayat (4)–(5)",
+    "source_url": "https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025",
+    "source_article": "PP No. 28 Tahun 2025 Pasal 132 ayat (2), ayat (6)–(7), dan Pasal 222 ayat (4)–(7) serta Pasal 223",
     "notes": "Jika pelaku usaha tidak memperoleh Sertifikat Standar terverifikasi sesuai jangka waktu NSPK dan tidak melakukan persiapan dalam 1 tahun sejak NIB terbit, Lembaga OSS membatalkan Sertifikat Standar belum terverifikasi."
   },
   {
     "obligation_id": "OSS-008",
     "track": "OSS",
-    "title": "NIB untuk tahap persiapan usaha",
+    "title": "Urus NIB untuk tahap persiapan usaha",
     "kbli_scope": [
       "10791",
       "11051",
@@ -231,14 +231,14 @@
     "risk_tier": "tinggi",
     "requirement_text": "Memperoleh Nomor Induk Berusaha (NIB) melalui Sistem OSS sebagai legalitas untuk melaksanakan kegiatan tahap persiapan usaha sebelum Izin diterbitkan.",
     "issuing_agency": "Kementerian Investasi dan Hilirisasi/BKPM",
-    "source_url": "https://peraturan.bpk.go.id/Details/161835/pp-no-5-tahun-2021",
-    "source_article": "PP No. 5 Tahun 2021 Pasal 15 ayat (1) huruf a dan ayat (3)",
+    "source_url": "https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025",
+    "source_article": "PP No. 28 Tahun 2025 Pasal 133 ayat (1) huruf a dan ayat (3)",
     "notes": "Pada tingkat risiko tinggi, NIB hanya dapat digunakan untuk tahap persiapan usaha dan belum mengizinkan produksi/operasional komersial."
   },
   {
     "obligation_id": "OSS-009",
     "track": "OSS",
-    "title": "Izin resmi sebelum beroperasi",
+    "title": "Penuhi syarat dan peroleh izin usaha",
     "kbli_scope": [
       "10791",
       "11051",
@@ -251,14 +251,14 @@
     "risk_tier": "tinggi",
     "requirement_text": "Memenuhi seluruh persyaratan izin dan memperoleh persetujuan Izin resmi (serta Sertifikat Standar usaha/produk terverifikasi apabila dipersyaratkan) dari Pemerintah Pusat atau Pemerintah Daerah melalui Sistem OSS sebelum menjalankan kegiatan operasional dan/atau komersial.",
     "issuing_agency": "Kementerian Investasi dan Hilirisasi/BKPM / Kementerian Teknis / DPMPTSP",
-    "source_url": "https://peraturan.bpk.go.id/Details/161835/pp-no-5-tahun-2021",
-    "source_article": "PP No. 5 Tahun 2021 Pasal 15 ayat (1) huruf b, ayat (2), ayat (4), dan ayat (5)",
+    "source_url": "https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025",
+    "source_article": "PP No. 28 Tahun 2025 Pasal 133 ayat (1) huruf b, ayat (2), dan ayat (4); untuk PB UMKU lihat Pasal 135",
     "notes": "Mencakup Industri Makanan Bayi (10791) dan Industri Air Kemasan/AMDK (11051) untuk skala kecil/mikro, serta Platform Digital Intermediasi Perdagangan Eceran/PPMSE (47901) untuk skala kecil."
   },
   {
     "obligation_id": "OSS-010",
     "track": "OSS",
-    "title": "Pernyataan kesesuaian tata ruang (KKPR)",
+    "title": "Nyatakan kesesuaian lokasi dengan tata ruang",
     "kbli_scope": "ALL",
     "business_scale": [
       "mikro",
@@ -268,13 +268,13 @@
     "requirement_text": "Menyampaikan pernyataan mandiri di Sistem OSS bahwa lokasi usaha telah sesuai dengan Rencana Tata Ruang (RTR) untuk pemenuhan Kesesuaian Kegiatan Pemanfaatan Ruang (KKPR) bagi pelaku Usaha Mikro dan Kecil.",
     "issuing_agency": "Kementerian ATR/BPN / Kementerian Investasi dan Hilirisasi/BKPM",
     "source_url": "https://peraturan.bpk.go.id/Details/161851/pp-no-21-tahun-2021",
-    "source_article": "PP No. 21 Tahun 2021 Pasal 149 ayat (2) dan Pasal 150 ayat (6) jo. Peraturan BKPM No. 4 Tahun 2021 Pasal 21",
+    "source_article": "PP No. 21 Tahun 2021 Pasal 149 ayat (2) dan Pasal 150 ayat (6) jo. Permen Investasi dan Hilirisasi/BKPM No. 5 Tahun 2025 Pasal 67 ayat (1) dan ayat (6)",
     "notes": "Berlaku lintas tingkat risiko bagi pelaku UMK; apabila ditemukan ketidaksesuaian pernyataan mandiri dengan tata ruang, dilakukan pembinaan oleh kementerian/lembaga atau perangkat daerah."
   },
   {
     "obligation_id": "OSS-011",
     "track": "OSS",
-    "title": "Kepesertaan BPJS dan laporan WLKP",
+    "title": "Daftar BPJS Kesehatan dan Ketenagakerjaan",
     "kbli_scope": "ALL",
     "business_scale": [
       "mikro",
@@ -283,44 +283,44 @@
     "risk_tier": "rendah",
     "requirement_text": "Mendaftarkan kepesertaan BPJS Kesehatan dan BPJS Ketenagakerjaan pada saat pengajuan NIB di Sistem OSS, serta menyampaikan Wajib Lapor Ketenagakerjaan di Perusahaan (WLKP) secara berkala setiap 1 tahun sekali pada bulan Desember.",
     "issuing_agency": "Kementerian Ketenagakerjaan / BPJS Kesehatan / BPJS Ketenagakerjaan",
-    "source_url": "https://peraturan.bpk.go.id/Details/168903/peraturan-bkpm-no-4-tahun-2021",
-    "source_article": "Peraturan BKPM No. 4 Tahun 2021 Pasal 34 ayat (1)–(4) dan Pasal 35 ayat (1)–(4)",
+    "source_url": "https://peraturan.bpk.go.id/Details/332573/permeninvesbkpm-no-5-tahun-2025",
+    "source_article": "Permen Investasi dan Hilirisasi/BKPM No. 5 Tahun 2025 Pasal 20 ayat (1)–(3), Pasal 21 ayat (1)–(2), dan Pasal 22 ayat (1)",
     "notes": "Penerbitan NIB berlaku sekaligus sebagai pendaftaran awal kepesertaan BPJS dan bukti pemenuhan laporan pertama WLKP bagi pelaku usaha yang belum terdaftar; berlaku untuk seluruh tingkat risiko."
   },
   {
     "obligation_id": "OSS-012",
     "track": "OSS",
-    "title": "Laporan LKPM setiap 6 bulan",
+    "title": "Lapor LKPM setiap 6 bulan",
     "kbli_scope": "ALL",
     "business_scale": [
       "kecil"
     ],
     "risk_tier": "rendah",
-    "requirement_text": "Menyampaikan Laporan Kegiatan Penanaman Modal (LKPM) secara daring melalui Sistem OSS setiap 6 bulan sekali (Semester I paling lambat tanggal 10 Juli tahun berjalan, dan Semester II paling lambat tanggal 10 Januari tahun berikutnya).",
+    "requirement_text": "Menyampaikan Laporan Kegiatan Penanaman Modal (LKPM) secara daring melalui Sistem OSS setiap 6 bulan sekali (Semester I paling lambat tanggal 15 Juli tahun berjalan, dan Semester II paling lambat tanggal 15 Januari tahun berikutnya).",
     "issuing_agency": "Kementerian Investasi dan Hilirisasi/BKPM",
-    "source_url": "https://peraturan.bpk.go.id/Details/169019/peraturan-bkpm-no-5-tahun-2021",
-    "source_article": "Peraturan BKPM No. 5 Tahun 2021 Pasal 32 ayat (1)–(4) huruf a dan ayat (6) jo. PP No. 7 Tahun 2021 Pasal 35 ayat (3) huruf b",
+    "source_url": "https://peraturan.bpk.go.id/Details/332573/permeninvesbkpm-no-5-tahun-2025",
+    "source_article": "Permen Investasi dan Hilirisasi/BKPM No. 5 Tahun 2025 Pasal 285 ayat (1) dan Pasal 286 ayat (1) huruf a serta ayat (3) huruf a jo. PP No. 7 Tahun 2021 Pasal 35 ayat (3) huruf b",
     "notes": "Wajib bagi Pelaku Usaha Kecil (modal usaha > Rp1.000.000.000 s.d. Rp5.000.000.000 di luar tanah dan bangunan) pada setiap tingkat risiko (rendah, menengah rendah, menengah tinggi, tinggi)."
   },
   {
     "obligation_id": "OSS-013",
     "track": "OSS",
-    "title": "Pengecualian LKPM untuk usaha mikro",
+    "title": "Pastikan modal usaha tercatat (maks. Rp1 miliar)",
     "kbli_scope": "ALL",
     "business_scale": [
       "mikro"
     ],
     "risk_tier": "rendah",
-    "requirement_text": "Memastikan nilai modal usaha di luar tanah dan bangunan tercatat sampai dengan paling banyak Rp1.000.000.000 di Sistem OSS agar mendapatkan fasilitas pembebasan (pengecualian) dari kewajiban pelaporan LKPM berkala.",
+    "requirement_text": "Memastikan nilai modal usaha di luar tanah dan bangunan tercatat sampai dengan paling banyak Rp1.000.000.000 di Sistem OSS agar tergolong usaha mikro, yang tidak wajib menyampaikan LKPM berkala.",
     "issuing_agency": "Kementerian Investasi dan Hilirisasi/BKPM",
-    "source_url": "https://peraturan.bpk.go.id/Details/169019/peraturan-bkpm-no-5-tahun-2021",
-    "source_article": "Peraturan BKPM No. 5 Tahun 2021 Pasal 32 ayat (5) huruf a jo. PP No. 7 Tahun 2021 Pasal 35 ayat (3) huruf a",
+    "source_url": "https://peraturan.bpk.go.id/Details/332573/permeninvesbkpm-no-5-tahun-2025",
+    "source_article": "Permen Investasi dan Hilirisasi/BKPM No. 5 Tahun 2025 Pasal 286 ayat (2) huruf a jo. PP No. 7 Tahun 2021 Pasal 35 ayat (3) huruf a",
     "notes": "Pelaku Usaha Mikro dikecualikan dari kewajiban penyampaian LKPM di Sistem OSS pada seluruh tingkat risiko."
   },
   {
     "obligation_id": "OSS-014",
     "track": "OSS",
-    "title": "Penilaian mandiri standar usaha pariwisata",
+    "title": "Susun penilaian mandiri standar pariwisata",
     "kbli_scope": [
       "56101",
       "56102",
@@ -344,7 +344,7 @@
   {
     "obligation_id": "OSS-015",
     "track": "OSS",
-    "title": "Sertifikat Standar Usaha Restoran",
+    "title": "Unggah penilaian mandiri standar restoran",
     "kbli_scope": [
       "56101"
     ],
@@ -361,7 +361,7 @@
   {
     "obligation_id": "OSS-016",
     "track": "OSS",
-    "title": "Sertifikat Laik Higiene Sanitasi (SLHS)",
+    "title": "Urus Sertifikat Laik Higiene Sanitasi (SLHS)",
     "kbli_scope": [
       "56101",
       "56102",
@@ -383,7 +383,7 @@
   {
     "obligation_id": "OSS-017",
     "track": "OSS",
-    "title": "Standar usaha jasa boga dan SLHS",
+    "title": "Pisahkan dapur jasa boga dan urus SLHS",
     "kbli_scope": [
       "56101",
       "56210",
@@ -403,7 +403,7 @@
   {
     "obligation_id": "OSS-018",
     "track": "OSS",
-    "title": "Penyuluhan keamanan pangan dan label HSP",
+    "title": "Ikut penyuluhan keamanan pangan siap saji",
     "kbli_scope": [
       "56101",
       "56102",
@@ -427,7 +427,7 @@
   {
     "obligation_id": "OSS-019",
     "track": "OSS",
-    "title": "Laporan kegiatan usaha perdagangan",
+    "title": "Lapor kegiatan usaha perdagangan berkala",
     "kbli_scope": [
       "47111",
       "47112",
@@ -454,7 +454,7 @@
   {
     "obligation_id": "OSS-020",
     "track": "OSS",
-    "title": "Ketentuan toko swalayan (minimarket)",
+    "title": "Patuhi aturan toko swalayan (minimarket)",
     "kbli_scope": [
       "47111"
     ],
@@ -472,7 +472,7 @@
   {
     "obligation_id": "OSS-021",
     "track": "OSS",
-    "title": "Izin SIUPMSE untuk perdagangan elektronik",
+    "title": "Urus izin SIUPMSE untuk toko online",
     "kbli_scope": [
       "47901"
     ],
@@ -489,7 +489,7 @@
   {
     "obligation_id": "OSS-022",
     "track": "OSS",
-    "title": "Akun SIINas dan laporan data industri",
+    "title": "Daftar akun SIINas dan lapor industri",
     "kbli_scope": [
       "10307",
       "10308",
@@ -517,7 +517,7 @@
   {
     "obligation_id": "OSS-023",
     "track": "OSS",
-    "title": "SOP produksi pangan sesuai CPPOB",
+    "title": "Susun SOP pengemasan dan pelabelan produk",
     "kbli_scope": [
       "10307",
       "10308",
@@ -545,7 +545,7 @@
   {
     "obligation_id": "OSS-024",
     "track": "OSS",
-    "title": "SIINas, SOP, dan keamanan produksi",
+    "title": "Lapor data industri tiap 6 bulan (SIINas)",
     "kbli_scope": [
       "10120",
       "10213",
@@ -567,7 +567,7 @@
   {
     "obligation_id": "OSS-025",
     "track": "OSS",
-    "title": "Verifikasi persyaratan teknis lewat SIINas",
+    "title": "Unggah persyaratan teknis lewat SIINas",
     "kbli_scope": [
       "10501",
       "11052"
@@ -580,13 +580,13 @@
     "requirement_text": "Mengunggah dokumen persyaratan teknis melalui SIINas yang terintegrasi dengan Sistem OSS untuk diverifikasi (7 hari kerja) guna memperoleh Sertifikat Standar Terverifikasi, meliputi: rencana penggunaan bahan baku, energi, dan air baku untuk 1 siklus produksi, daftar/foto dan bukti penguasaan mesin produksi serta alat uji mutu, bagan alur produksi dan quality control, serta perencanaan tata letak (plant layout) yang jauh dari sumber pencemar, ditambah pelaporan Data Industri setiap 6 bulan sekali.",
     "issuing_agency": "Kementerian Perindustrian / DPMPTSP Kabupaten/Kota",
     "source_url": "https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025",
-    "source_article": "PP No. 28 Tahun 2025 Lampiran I.F Sektor Perindustrian Hal. 307–309 (KBLI 10510/10501) dan Hal. 730–737 (KBLI 11052) jo. PP No. 5 Tahun 2021 Lampiran I Hal. 89 jo. Permenperin No. 37 Tahun 2025 Pasal 8 dan Pasal 10",
+    "source_article": "PP No. 28 Tahun 2025 Lampiran I.F Sektor Perindustrian Hal. 307–309 (KBLI 10510/10501) dan Hal. 730–737 (KBLI 11052) jo. Permenperin No. 37 Tahun 2025 Pasal 8 dan Pasal 10",
     "notes": "Berlaku untuk Industri Susu Segar dan Krim (10501, ex-10510) serta Industri Air Minum Isi Ulang / Depot Air Minum (11052) yang berisiko menengah tinggi untuk skala industri kecil (termasuk mikro)."
   },
   {
     "obligation_id": "OSS-026",
     "track": "OSS",
-    "title": "Persyaratan izin industri lewat SIINas",
+    "title": "Unggah persyaratan izin lewat SIINas",
     "kbli_scope": [
       "10791",
       "11051"
@@ -599,13 +599,13 @@
     "requirement_text": "Mengunggah dokumen persyaratan Izin melalui SIINas yang terintegrasi dengan Sistem OSS untuk diverifikasi (7 hari kerja) sebelum berproduksi komersial, meliputi rencana bahan baku dan energi, bukti kepemilikan/sewa mesin produksi dan peralatan pengujian mutu, bagan alur produksi dan quality control, struktur organisasi SDM, serta tata letak fasilitas pabrik (plant layout) dengan ruang produksi khusus dan ruang quality control, ditambah pelaporan Data Industri setiap 6 bulan sekali.",
     "issuing_agency": "Kementerian Perindustrian / DPMPTSP Kabupaten/Kota",
     "source_url": "https://peraturan.bpk.go.id/Details/319773/pp-no-28-tahun-2025",
-    "source_article": "PP No. 28 Tahun 2025 Lampiran I.F Sektor Perindustrian Hal. 605–607 (KBLI 10791) dan Hal. 720–729 (KBLI 11051) jo. PP No. 5 Tahun 2021 Lampiran I Hal. 87 jo. Permenperin No. 37 Tahun 2025 Pasal 9 dan Pasal 10",
+    "source_article": "PP No. 28 Tahun 2025 Lampiran I.F Sektor Perindustrian Hal. 605–607 (KBLI 10791) dan Hal. 720–729 (KBLI 11051) jo. Permenperin No. 37 Tahun 2025 Pasal 9 dan Pasal 10",
     "notes": "Industri Makanan Bayi (10791) dan Industri Air Kemasan/AMDK (11051) ditetapkan berisiko tinggi meskipun dijalankan pada skala industri kecil/mikro, sehingga wajib memperoleh Izin terverifikasi sebelum beroperasi komersial."
   },
   {
     "obligation_id": "OSS-027",
     "track": "OSS",
-    "title": "SLHS Depot Air Minum",
+    "title": "Urus SLHS Depot Air Minum",
     "kbli_scope": [
       "11052"
     ],
@@ -623,7 +623,7 @@
   {
     "obligation_id": "OSS-028",
     "track": "OSS",
-    "title": "Izin CPPOB dan izin edar BPOM MD",
+    "title": "Urus izin CPPOB pangan olahan",
     "kbli_scope": [
       "10120",
       "10213",

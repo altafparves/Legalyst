@@ -18,9 +18,9 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Menu utama"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-[430px] px-lg pb-[max(env(safe-area-inset-bottom),16px)]"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-[430px] sm:border-x border-t border-border-subtle bg-bg-surface pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="flex items-center justify-around rounded-pill bg-bg-inverse p-xs">
+      <ul className="flex h-16 items-stretch">
         {tabs.map((tab) => {
           const active = pathname === tab.href;
           return (
@@ -29,12 +29,12 @@ export function BottomNav() {
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-12 flex-col items-center justify-center rounded-pill text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-accent",
-                  active ? "bg-bg-accent text-text-on-accent" : "text-text-on-inverse",
+                  "flex h-full flex-col items-center justify-center gap-2xs text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-accent",
+                  active ? "text-text-brand" : "text-text-secondary",
                 )}
               >
-                <Icon name={tab.icon} className="text-[22px]" filled={active} />
-                <span>{tab.label}</span>
+                <Icon name={tab.icon} className="text-[24px]" filled={active} />
+                <span className={active ? "font-semibold" : undefined}>{tab.label}</span>
               </Link>
             </li>
           );

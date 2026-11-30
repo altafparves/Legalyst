@@ -133,6 +133,7 @@ def main():
         for row in rows:
             values = {
                 "obligation_id": row["obligation_id"].strip(),
+                "title": clean(row["title"]),
                 "track": row["track"].strip(),
                 "kbli_scope": row["kbli_scope"].strip(),
                 "business_scale": row["business_scale"].strip(),
