@@ -205,7 +205,9 @@ def _pdf_text(pdf_bytes: bytes) -> str:
     out = []
     for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", pdf_bytes, re.S):
         try:
-            data = zlib.decompress(m.group(1))
+            # decompressobj tolerates a trailing CR eaten by the regex when the
+            # compressed bytes happen to end in 0x0d (content-dependent flake).
+            data = zlib.decompressobj().decompress(m.group(1))
         except zlib.error:
             continue
         out.extend(re.findall(rb"\((.*?)\)\s*Tj", data))

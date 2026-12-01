@@ -6,7 +6,7 @@ export const KBLI_VERSION = "2025";
 
 export type ObligationTrack = "OSS" | "PIRT" | "HALAL" | "SPT";
 
-/** Tingkat risiko OSS-RBA (PP No. 5/2021). Kosong untuk track selain OSS. */
+/** Tingkat risiko OSS-RBA (PP No. 28/2025). Kosong untuk track selain OSS. */
 export type RiskTier = "rendah" | "menengah rendah" | "menengah tinggi" | "tinggi";
 
 export type BusinessScale = "mikro" | "kecil";
@@ -20,7 +20,7 @@ export type Obligation = {
   issuing_agency: string;
   /** Tautan regulasi resmi. */
   source_url: string;
-  /** Sitasi singkat untuk badge, mis. "PP No. 5 Tahun 2021 Pasal 12". */
+  /** Sitasi singkat untuk badge, mis. "PP No. 28 Tahun 2025 Pasal 130". */
   citation: string;
   /** Pasal/ayat lengkap dari kolom source_article. */
   source_article: string;
@@ -141,7 +141,7 @@ export function isKbliInCorpus(kode: string) {
 
 /**
  * Sitasi singkat untuk badge: ambil regulasi pertama sampai nomor Pasal/Lampiran,
- * mis. "PP No. 5 Tahun 2021 Pasal 12 ayat (1) dan ayat (2) jo. ..." -> "PP No. 5 Tahun 2021 Pasal 12".
+ * mis. "PP No. 28 Tahun 2025 Pasal 130 dan Pasal 220 ayat (1)–(2) jo. ..." -> "PP No. 28 Tahun 2025 Pasal 130".
  */
 export function shortCitation(article: string) {
   const first = article.split(/\s+(?:jo\.|sebagaimana)\s+/)[0];

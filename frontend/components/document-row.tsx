@@ -56,7 +56,7 @@ export function DocumentRow({
           </Button>
           {downloadState === "error" && (
             <p role="alert" className="text-body-2 text-text-danger">
-              Gagal mengunduh. Periksa koneksi lalu coba lagi.
+              Gagal mengunduh. Coba lagi sebentar lagi.
             </p>
           )}
         </div>

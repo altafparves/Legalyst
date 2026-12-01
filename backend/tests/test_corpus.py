@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import re
 from pathlib import Path
 
 from app.services.kbli import load_kbli_catalog
@@ -71,6 +72,11 @@ def test_all_obligation_rows_follow_data_readme_rules():
             else:
                 assert risk_tier == "", f"Non-OSS row {oid} must leave risk_tier blank"
 
+            title = row["title"].strip()
+            assert title, f"Blank title in {oid}"
+            assert len(title) <= 60, f"Title too long in {oid}: {title!r}"
+            assert not re.search(r"\b(OSS|PIRT|HALAL|SPT)-\d{3}\b", title), f"ID in title of {oid}"
+
             assert row["requirement_text"].strip(), f"Blank requirement_text in {oid}"
             assert row["issuing_agency"].strip(), f"Blank issuing_agency in {oid}"
             assert row["source_url"].strip().startswith("https://"), f"Invalid source_url in {oid}"
@@ -78,3 +84,23 @@ def test_all_obligation_rows_follow_data_readme_rules():
 
     assert tracks_present == VALID_TRACKS
 
+
+
+def test_no_row_cites_revoked_regulations() -> None:
+    """PP 5/2021 (revoked by PP 28/2025) and Perban BKPM 3/4/5 2021 (revoked by Permen 5/2025)."""
+    import csv
+    import glob
+    import re
+    from pathlib import Path
+
+    data_dir = Path(__file__).resolve().parents[2] / "data"
+    revoked = re.compile(
+        r"PP No\. 5 Tahun 2021|Peraturan BKPM No\. [345] Tahun 2021", re.IGNORECASE
+    )
+    offenders = []
+    for path in glob.glob(str(data_dir / "obligations_*.csv")):
+        with open(path, encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh):
+                if revoked.search(row["source_article"]):
+                    offenders.append(row["obligation_id"])
+    assert offenders == []

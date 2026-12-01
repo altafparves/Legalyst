@@ -11,7 +11,7 @@ import { TopBar } from "@/components/top-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Icon } from "@/components/ui/icon";
-import { apiErrorMessage } from "@/lib/api";
+import { apiErrorDetail, apiErrorMessage } from "@/lib/api";
 import {
   DOCUMENTS,
   downloadAllDocuments,
@@ -66,6 +66,7 @@ export function DocumentsView() {
   const { profile, ready } = useBusinessProfile();
   const [genState, setGenState] = useState<GenState>("loading");
   const [genError, setGenError] = useState("");
+  const [genDetail, setGenDetail] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [docs, setDocs] = useState<GeneratedDocument[]>(DOCUMENTS);
   const [downloads, setDownloads] = useState<Partial<Record<DocumentType, DownloadState>>>({});
@@ -85,7 +86,8 @@ export function DocumentsView() {
       },
       (error) => {
         if (cancelled) return;
-        setGenError(apiErrorMessage(error, "menyiapkan draf dokumen"));
+        setGenError(apiErrorMessage(error, "memuat dokumen"));
+        setGenDetail(apiErrorDetail(error));
         setGenState("error");
       },
     );
@@ -194,7 +196,9 @@ export function DocumentsView() {
   }
 
   const intro =
-    genState === "loading" || hasPending
+    genState === "error"
+      ? "Kami belum bisa menampilkan dokumen Anda saat ini."
+      : genState === "loading" || hasPending
       ? "Kami sedang menyiapkan dokumen Anda. Biasanya selesai dalam beberapa detik."
       : failedCount > 0
         ? "Dokumen ini sudah terisi dari profil usaha Anda."
@@ -215,16 +219,21 @@ export function DocumentsView() {
       </section>
 
       {genState === "error" && (
-        <div role="alert" className="space-y-md rounded-lg bg-bg-danger p-lg text-text-on-danger">
-          <p className="flex items-center gap-sm text-subtitle-1">
+        <div role="alert" className="space-y-md rounded-lg border border-red-200 bg-red-50 p-lg text-red-900">
+          <h2 className="flex items-center gap-sm text-subtitle-1">
             <Icon name="error" />
-            Dokumen gagal dibuat
-          </p>
+            Gagal memuat dokumen
+          </h2>
           <p className="text-body-1">{genError}</p>
+          {genDetail && (
+            <details className="text-body-2">
+              <summary className="cursor-pointer">Detail teknis</summary>
+              <p className="mt-sm break-words font-mono">{genDetail}</p>
+            </details>
+          )}
           <Button
             type="button"
-            variant="outline"
-            className="border-text-on-danger text-text-on-danger hover:bg-bg-danger/80"
+            className="w-full"
             onClick={() => {
               setGenState("loading");
               setAttempt((n) => n + 1);
@@ -236,12 +245,14 @@ export function DocumentsView() {
       )}
 
       {genState === "done" && failedCount > 0 && (
-        <div role="alert" className="space-y-sm rounded-lg bg-bg-danger p-lg text-text-on-danger">
+        <div role="alert" className="space-y-sm rounded-lg border border-red-200 bg-red-50 p-lg text-red-900">
           <p className="flex items-center gap-sm text-subtitle-1">
             <Icon name="error" />
             {failedCount === 1 ? "Satu dokumen gagal dibuat" : `${failedCount} dokumen gagal dibuat`}
           </p>
-          <p className="text-body-1">Periksa koneksi internet, lalu coba lagi. Dokumen lain tetap bisa diunduh.</p>
+          <p className="text-body-1">
+            Pembuatan dokumen ini tidak berhasil. Tekan Coba lagi di barisnya. Dokumen lain tetap bisa diunduh.
+          </p>
         </div>
       )}
 
@@ -286,7 +297,7 @@ export function DocumentsView() {
             </Button>
             {zipState === "error" && (
               <p role="alert" className="text-body-2 text-text-danger">
-                Gagal menyiapkan ZIP. Periksa koneksi lalu coba lagi.
+                Gagal menyiapkan ZIP. Coba lagi sebentar lagi.
               </p>
             )}
           </div>

@@ -32,7 +32,7 @@ export function ChecklistError({ message, onRetry }: { message: string; onRetry:
     <div role="alert" className="space-y-md rounded-md bg-bg-sunken p-lg">
       <p className="flex items-start gap-sm text-body-2">
         <Icon name="error" className="text-text-danger" />
-        <span>{message || "Checklist gagal disusun. Periksa koneksi lalu coba lagi."}</span>
+        <span>{message || "Checklist gagal disusun. Coba lagi sebentar lagi."}</span>
       </p>
       <Button type="button" variant="outline" onClick={onRetry}>
         Coba lagi

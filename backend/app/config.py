@@ -38,12 +38,11 @@ class Settings:
         )
         self.gemini_embed_dim = int(os.environ.get("GEMINI_EMBED_DIM", "1536"))
         self.gemini_chat_model = (
-            os.environ.get("GEMINI_CHAT_MODEL", "gemini-3.5-flash-lite").strip()
-            or "gemini-3.5-flash-lite"
+            os.environ.get("GEMINI_CHAT_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
         )
         self.gemini_fallback_model = (
-            os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash").strip()
-            or "gemini-3.5-flash"
+            os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash").strip()
+            or "gemini-3.8-flash"
         )
         self.openrouter_api_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
         self.openrouter_base_url = (

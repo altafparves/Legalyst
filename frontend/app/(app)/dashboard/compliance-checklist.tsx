@@ -72,7 +72,7 @@ export function ComplianceChecklist() {
         )}
       </div>
 
-      <div className="-mx-lg flex gap-sm overflow-x-auto px-lg" role="group" aria-label="Filter jenis kewajiban">
+      <div className="-mx-lg flex gap-sm overflow-x-auto px-lg pr-3xl [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter jenis kewajiban">
         {TABS.map((t) => (
           <Tab key={t.label} selected={track === t.track} onClick={() => setTrack(t.track)}>
             {t.label}
@@ -101,7 +101,7 @@ export function ComplianceChecklist() {
                 <h2 className="text-h3">
                   {s.title} ({s.items.length})
                 </h2>
-                <ul className="divide-y divide-border-subtle">
+                <ul className="mt-md space-y-md">
                   {s.items.map((o) => (
                     <ChecklistItem
                       key={o.obligation_id}

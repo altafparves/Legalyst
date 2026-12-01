@@ -154,7 +154,9 @@ def test_llm_timeout_and_failure_falls_back_cleanly(
         )
 
     assert res_secondary.status_code == 200
-    assert "OSS-001" in res_secondary.json()["answer"]
+    answer = res_secondary.json()["answer"]
+    assert "Kewajiban dasar NIB tetap berlaku" in answer  # fallback provider answered
+    assert "OSS-001" not in answer  # internal IDs are stripped
 
     compliance.clear_checklist_cache()
     with (
@@ -173,3 +175,36 @@ def test_llm_timeout_and_failure_falls_back_cleanly(
     det_body = res_det.json()
     assert det_body["answer"].strip()
     assert len(det_body["citations"]) > 0
+
+
+def test_match_kbli_lexical_rumah_makan_padang(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services import profiler
+
+    monkeypatch.setattr(profiler, "VECTORS_PATH", profiler.VECTORS_PATH.with_name("missing.npy"))
+    top = profiler.match_kbli("Saya buka rumah makan Padang")
+    assert top[0].kode == "56101"
+
+
+def test_match_kbli_alias_boost_lifts_semantic_candidate(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    import numpy as np
+
+    from app.services import profiler
+    from app.services.kbli import load_kbli_catalog
+
+    entries = list(load_kbli_catalog().values())
+    idx = {e.kode: i for i, e in enumerate(entries)}
+    vectors = np.zeros((len(entries), 2), dtype="float32")
+    vectors[:, 1] = 1.0  # orthogonal to the query vector
+    vectors[idx["10112"]] = [1.0, 0.0]  # best cosine for the query vector
+    vectors[idx["56101"]] = [0.9, 0.436]  # slightly lower cosine; alias should lift it to rank 1
+
+    monkeypatch.setattr(profiler, "_load_cached_vectors", lambda: vectors)
+    monkeypatch.setattr(profiler, "embed_query", lambda _q: [1.0, 0.0])
+    fake = tmp_path / "vectors.npy"
+    fake.touch()
+    monkeypatch.setattr(profiler, "VECTORS_PATH", fake)
+
+    top = profiler.match_kbli("usaha warteg di pinggir jalan")
+    assert top[0].kode == "56101"

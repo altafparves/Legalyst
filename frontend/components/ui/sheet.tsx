@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 
 export function Sheet({
   open,
@@ -33,9 +34,18 @@ export function Sheet({
       onClick={(e) => e.target === ref.current && onClose()}
       className="m-0 mt-auto w-full max-w-none bg-transparent p-0 backdrop:bg-bg-inverse-deep/60 open:flex"
     >
-      <div className="mx-auto w-full max-w-[430px] space-y-lg rounded-t-xl bg-bg-surface p-xl text-text-primary shadow-sheet">
+      <div className="relative mx-auto w-full max-w-[430px] space-y-lg rounded-t-xl bg-bg-surface p-xl pt-lg text-text-primary shadow-sheet">
+        <div data-slot="sheet-handle" aria-hidden="true" className="mx-auto h-1 w-10 rounded-pill bg-border-subtle" />
+        <button
+          type="button"
+          aria-label="Tutup"
+          onClick={onClose}
+          className="absolute right-md top-md flex size-11 items-center justify-center rounded-pill text-text-brand hover:bg-bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-accent"
+        >
+          <Icon name="close" />
+        </button>
         {children}
-        <Button type="button" variant="outline" className="w-full" onClick={onClose}>
+        <Button type="button" variant="link" className="w-full" onClick={onClose}>
           Tutup
         </Button>
       </div>

@@ -47,6 +47,7 @@ class Obligation(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     obligation_id: Mapped[str] = mapped_column(String(20), unique=True, nullable=False)
+    title: Mapped[str | None] = mapped_column(String(120))
     track: Mapped[str] = mapped_column(String(10), nullable=False)
     kbli_scope: Mapped[str] = mapped_column(Text, nullable=False)
     business_scale: Mapped[str] = mapped_column(Text, nullable=False)
