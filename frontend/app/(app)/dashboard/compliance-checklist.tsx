@@ -72,7 +72,7 @@ export function ComplianceChecklist() {
         )}
       </div>
 
-      <div className="-mx-lg flex gap-sm overflow-x-auto px-lg pr-3xl [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter jenis kewajiban">
+      <div className="-mx-lg flex gap-sm overflow-x-auto px-lg pr-3xl [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:flex-wrap lg:px-0 lg:[mask-image:none]" role="group" aria-label="Filter jenis kewajiban">
         {TABS.filter((t) => !t.track || obligations.some((o) => o.track === t.track)).map((t) => (
           <Tab key={t.label} selected={track === t.track} onClick={() => setTrack(t.track)}>
             {t.label}
@@ -101,7 +101,16 @@ export function ComplianceChecklist() {
                 <h2 className="text-h3">
                   {s.title} ({s.items.length})
                 </h2>
-                <ul className="mt-md space-y-md">
+                <div
+                  aria-hidden="true"
+                  className="mt-md hidden grid-cols-[minmax(0,1fr)_250px_150px_270px] gap-xl px-xl text-label uppercase text-text-secondary lg:grid"
+                >
+                  <span>Kewajiban</span>
+                  <span>Dasar hukum</span>
+                  <span>Status</span>
+                  <span className="text-right">Aksi</span>
+                </div>
+                <ul className="mt-md space-y-md lg:mt-sm lg:space-y-sm">
                   {s.items.map((o) => (
                     <ChecklistItem
                       key={o.obligation_id}
@@ -123,7 +132,7 @@ export function ComplianceChecklist() {
       )}
 
       {status === "done" && (
-        <Link href="/documents" className={buttonVariants({ className: "w-full" })}>
+        <Link href="/documents" className={buttonVariants({ className: "w-full lg:w-fit lg:px-2xl" })}>
           Generate Dokumen Kepatuhan Saya
         </Link>
       )}

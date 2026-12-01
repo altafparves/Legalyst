@@ -32,10 +32,10 @@ export function Sheet({
       aria-label={title}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-0 mt-auto w-full max-w-none bg-transparent p-0 backdrop:bg-bg-inverse-deep/60 open:flex"
+      className="m-0 mt-auto w-full max-w-none bg-transparent p-0 backdrop:bg-bg-inverse-deep/60 open:flex lg:m-auto lg:w-[560px] lg:max-w-[560px]"
     >
-      <div className="relative mx-auto w-full max-w-[430px] space-y-lg rounded-t-xl bg-bg-surface p-xl pt-lg text-text-primary shadow-sheet">
-        <div data-slot="sheet-handle" aria-hidden="true" className="mx-auto h-1 w-10 rounded-pill bg-border-subtle" />
+      <div className="relative mx-auto w-full max-w-[430px] space-y-lg rounded-t-xl bg-bg-surface p-xl pt-lg text-text-primary shadow-sheet lg:rounded-xl lg:pt-xl">
+        <div data-slot="sheet-handle" aria-hidden="true" className="mx-auto h-1 w-10 rounded-pill bg-border-subtle lg:hidden" />
         <button
           type="button"
           aria-label="Tutup"

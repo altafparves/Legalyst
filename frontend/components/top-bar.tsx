@@ -10,7 +10,7 @@ export function TopBar(props: Props) {
   const router = useRouter();
   if (props.variant === "brand") {
     return (
-      <header className="flex min-h-14 items-center">
+      <header className="flex min-h-14 items-center lg:hidden">
         <span className="text-h3 text-text-brand">Legalyst</span>
       </header>
     );

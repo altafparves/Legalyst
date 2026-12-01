@@ -286,7 +286,7 @@ export function DocumentsView() {
       )}
 
       {genState !== "error" && (
-        <ul className="divide-y divide-border-subtle border-b border-border-subtle" aria-busy={genState === "loading"}>
+        <ul className="divide-y divide-border-subtle border-b border-border-subtle lg:grid lg:grid-cols-3 lg:gap-lg lg:divide-y-0 lg:border-b-0" aria-busy={genState === "loading"}>
           {docs.map((doc) => (
             <DocumentRow
               key={doc.id}
@@ -307,7 +307,7 @@ export function DocumentsView() {
             <Button
               type="button"
               variant="outline"
-              className="w-full rounded-lg border-2"
+              className="w-full rounded-lg border-2 lg:w-fit lg:px-2xl"
               onClick={handleDownloadAll}
               disabled={zipState === "loading"}
               aria-busy={zipState === "loading"}
@@ -322,7 +322,7 @@ export function DocumentsView() {
             )}
           </div>
 
-          <section className="space-y-md rounded-lg bg-bg-sunken p-xl">
+          <section className="space-y-md rounded-lg bg-bg-sunken p-xl lg:p-2xl">
             <h2 className="text-h3">Langkah berikutnya</h2>
             {NEXT_STEPS}
           </section>
