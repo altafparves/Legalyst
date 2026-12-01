@@ -608,6 +608,24 @@ def generate_checklist(
     )
 
 
+_STOPWORDS = frozenset(
+    "apa itu yang dan atau di ke dari untuk dengan saya anda kami wajib apakah bagaimana "
+    "berapa siapa kapan bisa harus ada tidak punya usaha usahanya adalah akan pada oleh "
+    "ini tersebut agar serta juga sudah belum".split()
+)
+
+
+def _question_tokens(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return {w for w in words if len(w) >= 3 and w not in _STOPWORDS}
+
+
+def _rank_by_question(question: str, items: list, text_of) -> list:
+    """Stable sort by keyword overlap with the question (ties keep the original order)."""
+    q = _question_tokens(question)
+    return sorted(items, key=lambda it: -len(q & _question_tokens(text_of(it))))
+
+
 _ID = r"(?:OSS|PIRT|HALAL|SPT)-\d{3}"
 _ID_LIST = rf"{_ID}(?:[ \t]*[,;/][ \t]*{_ID})*"
 _ID_TOKEN_RE = re.compile(rf"[ \t]*(?:[\[(][ \t]*{_ID_LIST}[ \t]*[\])]|\b{_ID_LIST}\b)")
@@ -743,7 +761,11 @@ def answer_compliance_question(
         "5. Susun jawaban terstruktur dalam teks polos (tanpa tabel, tanpa tebal/heading markdown): kelompokkan per jenis izin, mis. perizinan usaha/NIB, sertifikat higiene sanitasi, halal, pajak, dengan poin singkat berawalan '- '. Jika pengguna bertanya izin apa saja, cakup semua jenis izin yang ada di konteks.\n"
         '6. Balas HANYA dengan JSON valid berbentuk: {"answer": "jawaban lengkap dalam Bahasa Indonesia...", "cited_obligation_ids": ["OSS-001", ...]}.'
     )
-    ctx = _select_diverse_context(pool)
+    ranked = _rank_by_question(
+        question, list(pool.values()), lambda p: f"{p['obligation_id']} {p['content']}"
+    )
+    ranked_pool = {p["obligation_id"]: p for p in ranked}
+    ctx = _select_diverse_context(ranked_pool)
     usr_p = {
         "question": question,
         "kbli_context": {

@@ -21,6 +21,8 @@ export type KbliCandidate = {
 
 export type MatchKbliResult = {
   candidates: KbliCandidate[];
+  /** "keyword": pencocokan AI tidak tersedia, hasil hanya berdasarkan kata kunci. */
+  mode?: "semantic" | "keyword";
 };
 
 type Scenario = {
@@ -199,12 +201,12 @@ function toCandidate(item: BackendCandidate): KbliCandidate {
 
 export async function matchKbli(description: string): Promise<MatchKbliResult> {
   if (apiConfigured) {
-    const data = await apiFetch<{ candidates: BackendCandidate[] }>("/api/v1/profiler/match", {
+    const data = await apiFetch<{ candidates: BackendCandidate[]; mode?: "semantic" | "keyword" }>("/api/v1/profiler/match", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ description }),
     });
-    return { candidates: data.candidates.map(toCandidate) };
+    return { candidates: data.candidates.map(toCandidate), mode: data.mode };
   }
 
   await new Promise((resolve) => setTimeout(resolve, 900));

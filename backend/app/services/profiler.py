@@ -52,6 +52,11 @@ def _load_cached_vectors():
     return np.load(VECTORS_PATH)
 
 
+# Keyword matching cannot judge meaning, so it must never look like a confident match.
+# The UI treats scores below 0.5 as "not sure" and sends the user to manual search.
+LEXICAL_MAX_SCORE = 0.45
+
+
 def _alias_hits(description: str, kode: str) -> int:
     """Number of common-name aliases of a KBLI code that appear in the description."""
     padded = f" {' '.join(re.findall(r'\w+', description.lower()))} "
@@ -83,7 +88,7 @@ def _lexical_fallback(description: str, entries: list[KbliEntry]) -> list[KbliCa
             kode=entry.kode,
             judul=entry.judul,
             deskripsi=entry.deskripsi,
-            score=round(min(max(score, 0.15), 0.99), 2),
+            score=round(min(max(score, 0.15), LEXICAL_MAX_SCORE), 2),
             risk_tier=entry.default_risk_tier,
         )
         for score, entry in scored[:3]
@@ -92,6 +97,11 @@ def _lexical_fallback(description: str, entries: list[KbliEntry]) -> list[KbliCa
 
 def match_kbli(description: str) -> list[KbliCandidate]:
     """Return Top-3 KBLI 2025 candidates for a Bahasa Indonesia business description."""
+    return match_kbli_with_mode(description)[0]
+
+
+def match_kbli_with_mode(description: str) -> tuple[list[KbliCandidate], str]:
+    """Like `match_kbli`, also returning "semantic" (embeddings) or "keyword" (fallback)."""
     catalog = load_kbli_catalog()
     entries = list(catalog.values())
 
@@ -118,11 +128,11 @@ def match_kbli(description: str) -> list[KbliCandidate]:
                             risk_tier=entries[int(i)].default_risk_tier,
                         )
                         for i in top_idx
-                    ]
+                    ], "semantic"
             except Exception:
                 pass
 
-    return _lexical_fallback(description, entries)
+    return _lexical_fallback(description, entries), "keyword"
 
 
 

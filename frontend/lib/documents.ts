@@ -123,6 +123,12 @@ export function mergeStatuses(docs: GeneratedDocument[], list: DocumentStatusIte
   return docs.map((doc) => (byId.has(doc.id) ? { ...doc, status: byId.get(doc.id) } : doc));
 }
 
+/** Hanya dokumen yang dikembalikan backend; dokumen yang tidak berlaku untuk KBLI ini (mis. P-IRT untuk restoran) disembunyikan. */
+export function onlyReturned(docs: GeneratedDocument[], list: DocumentStatusItem[]): GeneratedDocument[] {
+  const ids = new Set(list.map((item) => item.id));
+  return mergeStatuses(docs, list).filter((doc) => ids.has(doc.id));
+}
+
 /**
  * Menyinkronkan profil usaha aktif ke backend lalu memicu pembuatan 3 draf dokumen.
  * Tanpa NEXT_PUBLIC_API_BASE_URL, langsung mengembalikan daftar dokumen contoh yang siap.
@@ -143,7 +149,7 @@ export async function syncAndGenerateDocuments(profile: BusinessProfile): Promis
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ kbli_code: profile.kbli.code }),
   });
-  return mergeStatuses(DOCUMENTS, toStatusList(res));
+  return onlyReturned(DOCUMENTS, toStatusList(res));
 }
 
 /** GET /api/v1/documents: status terbaru tiap dokumen milik profil usaha ini. */

@@ -58,6 +58,7 @@ MSME_SCENARIOS: list[dict[str, Any]] = [
         "business_name": "Warung Kelontong Berkah Jaya",
         "description": "Warung kelontong rumahan menjual sembako, beras, minyak goreng, dan minuman kemasan eceran.",
         "kbli_code": "47112",
+        "expected_doc_count": 2,  # P-IRT is not applicable to retail
         "business_scale": "mikro",
         "expected_risk_tier": "rendah",
         "expected_obligation_ids": {
@@ -82,6 +83,7 @@ MSME_SCENARIOS: list[dict[str, Any]] = [
         "business_name": "Keripik Pisang Nusantara",
         "description": "Memproduksi keripik pisang dan singkong kemasan dari dapur rumah untuk dijual ke toko oleh-oleh.",
         "kbli_code": "10794",
+        "expected_doc_count": 3,
         "business_scale": "mikro",
         "expected_risk_tier": "rendah",
         "expected_obligation_ids": {
@@ -108,6 +110,7 @@ MSME_SCENARIOS: list[dict[str, Any]] = [
         "business_name": "Rumah Makan & Katering Sari Rasa",
         "description": "Membuka rumah makan nasi padang dengan 20 kursi makan dan layanan pesan antar.",
         "kbli_code": "56101",
+        "expected_doc_count": 2,  # P-IRT exempt for this KBLI (corpus "Pengecualian" row)
         "business_scale": "kecil",
         "expected_risk_tier": "menengah rendah",
         "expected_obligation_ids": {
@@ -132,6 +135,7 @@ MSME_SCENARIOS: list[dict[str, Any]] = [
         "business_name": "Depot Air Minum Tirta Segar",
         "description": "Usaha depot air minum isi ulang galon dengan mesin filtrasi RO dan UV untuk warga sekitar.",
         "kbli_code": "11052",
+        "expected_doc_count": 2,  # P-IRT exempt for this KBLI (corpus "Pengecualian" row)
         "business_scale": "kecil",
         "expected_risk_tier": "menengah tinggi",
         "expected_obligation_ids": {
@@ -154,6 +158,7 @@ MSME_SCENARIOS: list[dict[str, Any]] = [
         "business_name": "PT Bubur Bayi Sehat Mandiri",
         "description": "Industri pengolahan makanan bayi dan MPASI bubur bayi kemasan terfortifikasi.",
         "kbli_code": "10791",
+        "expected_doc_count": 2,  # P-IRT exempt for this KBLI (corpus "Pengecualian" row)
         "business_scale": "kecil",
         "expected_risk_tier": "tinggi",
         "expected_obligation_ids": {
@@ -279,7 +284,10 @@ def test_e2e_user_journey_across_five_msme_scenarios(scenario: dict[str, Any]):
     gen_res = client.post("/api/v1/documents/generate", headers=headers)
     assert gen_res.status_code == 200
     docs = gen_res.json()["documents"]
-    assert len(docs) == 3
+    assert len(docs) == scenario["expected_doc_count"]
+    assert ("komitmen_sanitasi_pirt" in {d["document_type"] for d in docs}) == (
+        scenario["expected_doc_count"] == 3
+    )
     assert all(d["status"] == "ready" for d in docs)
 
     zip_res = client.get("/api/v1/documents/download-zip", headers=headers)
@@ -287,7 +295,7 @@ def test_e2e_user_journey_across_five_msme_scenarios(scenario: dict[str, Any]):
     assert zip_res.headers["content-type"] == "application/zip"
     with zipfile.ZipFile(io.BytesIO(zip_res.content)) as zf:
         names = zf.namelist()
-        assert len(names) == 3
+        assert len(names) == scenario["expected_doc_count"]
         for name in names:
             pdf_data = zf.read(name)
             assert pdf_data.startswith(b"%PDF-")

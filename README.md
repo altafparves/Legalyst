@@ -65,7 +65,7 @@ flowchart LR
 * **System Action:**
   1. **Deterministic Rule Engine (`FR 4`):** Filters the `obligations` table by confirmed 5-digit KBLI 2025 code, business scale (`mikro` / `kecil`), and OSS risk tier.
   2. **Vector Retrieval (`FR 5`):** Retrieves relevant regulatory clauses from `regulation_chunks` via PostgreSQL `pgvector` cosine similarity (`<=>`).
-  3. **Grounded LLM Synthesis (`FR 6`):** Uses **Meta `muse-spark-1.3`** (`reasoning_effort=minimal`, fallback to `gemini-2.5-flash`) to explain each requirement in plain, jargon-free Bahasa Indonesia.
+  3. **Grounded LLM Synthesis (`FR 6`):** Uses **Meta `muse-spark-1.3`** (`reasoning_effort=minimal`, fallback to `gemini-3.5-flash-lite`) to explain each requirement in plain, jargon-free Bahasa Indonesia.
   4. **Anti-Hallucination Guardrails (`FR 7 & FR 8`):**
      * **100% Source Citations (`FR 7`):** Every item displays a clickable regulation badge (e.g., `[PP No. 5/2021 Pasal 12]`) linking directly to the official legal article and URL.
      * **Transparent Ambiguity Flagging (`FR 8`):** Conditional or regional requirements that cannot be auto-confirmed are flagged with an amber **`⚠️ Perlu Verifikasi Manual`** badge rather than silently omitted.
@@ -88,7 +88,7 @@ flowchart LR
 | **Database & Vector Store** | **Supabase PostgreSQL 16 + `pgvector`** (Docker Postgres locally) | Unified relational store (`users`, `business_profiles`, `obligations`, `generated_documents`) and HNSW cosine vector index (`regulation_chunks.embedding vector(1536)`). |
 | **File Storage (PDFs)** | **Supabase Storage** (`generated-documents` bucket) | S3-compatible bucket for generated compliance PDFs and signed download URLs. |
 | **Semantic Embeddings** | **Google AI Studio (`gemini-embedding-001`)** via `google-genai` | Configured at `output_dimensionality=1536` with L2 normalization (`RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY`). Achieved **100% Top-3 accuracy** (90% Top-1) on `data/kbli_eval.csv`. |
-| **LLM Generation, RAG & Re-ranking** | **Meta Developer API (`muse-spark-1.3`)** + **Google `gemini-2.5-flash` (Fallback)** | OpenAI-compatible client (`https://api.meta.ai/v1`) with `reasoning_effort=minimal` (cuts latency to ~3.1s, reduces token cost by 75%, and reaches **100% Top-1 accuracy** when re-ranking). Automatic fallback to Gemini 2.5 Flash guarantees high availability. |
+| **LLM Generation, RAG & Re-ranking** | **Meta Developer API (`muse-spark-1.3`)** + **Google `gemini-3.5-flash-lite` (Fallback)** | OpenAI-compatible client (`https://api.meta.ai/v1`) with `reasoning_effort=minimal` (cuts latency to ~3.1s, reduces token cost by 75%, and reaches **100% Top-1 accuracy** when re-ranking). Automatic fallback to Gemini 2.5 Flash guarantees high availability. |
 | **PDF Document Rendering** | **Deterministic Python PDF Templates** + Profile Injection | Government forms require strict statutory wording. Template rendering is instant (< 0.2s), costs $0 in LLM tokens, and eliminates legal hallucination risk. |
 | **No OCR Required** | **Plain-Text Bahasa Indonesia Profiler** | Target MSMEs are first-time permit applicants starting from zero. Typing a 1–2 sentence business description works on any low-end smartphone without camera/document upload friction. |
 
@@ -108,7 +108,7 @@ flowchart LR
 
     subgraph AI ["External AI Providers"]
         Embed["Google AI Studio\ngemini-embedding-001 (1536-d)"]
-        LLM["Meta Developer API\nmuse-spark-1.3\n(Fallback: gemini-2.5-flash)"]
+        LLM["Meta Developer API\nmuse-spark-1.3\n(Fallback: gemini-3.5-flash-lite)"]
     end
 
     BE -->|SQLAlchemy + psycopg| DB

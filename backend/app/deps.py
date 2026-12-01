@@ -2,6 +2,7 @@ from collections.abc import Generator
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.auth import InvalidTokenError, decode_access_token
@@ -33,7 +34,7 @@ def get_current_user(
     except InvalidTokenError as exc:
         raise credentials_exception from exc
 
-    user = db.query(User).filter(User.email == email).first()
+    user = db.query(User).filter(func.lower(User.email) == email.lower()).first()
     if user is None:
         raise credentials_exception
     return user
