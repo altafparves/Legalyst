@@ -58,7 +58,7 @@ MSME_SCENARIOS: list[dict[str, Any]] = [
         "business_name": "Warung Kelontong Berkah Jaya",
         "description": "Warung kelontong rumahan menjual sembako, beras, minyak goreng, dan minuman kemasan eceran.",
         "kbli_code": "47112",
-        "expected_doc_count": 2,  # P-IRT is not applicable to retail
+        "expected_doc_count": 1,  # no P-IRT and no halal declaration for a reseller
         "business_scale": "mikro",
         "expected_risk_tier": "rendah",
         "expected_obligation_ids": {

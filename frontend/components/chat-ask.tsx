@@ -47,7 +47,7 @@ export function ChatAsk() {
             placeholder="Contoh: Apa saja izin untuk usaha keripik pisang rumahan?"
           />
         </Field>
-        <Button type="submit" className="w-full" disabled={tooShort || busy}>
+        <Button type="submit" className="w-full" disabled={tooShort} loading={busy}>
           {busy ? "Mencari jawaban..." : "Tanya"}
         </Button>
       </form>

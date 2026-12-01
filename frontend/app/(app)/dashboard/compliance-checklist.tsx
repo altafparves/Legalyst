@@ -73,7 +73,7 @@ export function ComplianceChecklist() {
       </div>
 
       <div className="-mx-lg flex gap-sm overflow-x-auto px-lg pr-3xl [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter jenis kewajiban">
-        {TABS.map((t) => (
+        {TABS.filter((t) => !t.track || obligations.some((o) => o.track === t.track)).map((t) => (
           <Tab key={t.label} selected={track === t.track} onClick={() => setTrack(t.track)}>
             {t.label}
           </Tab>

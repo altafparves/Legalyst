@@ -231,3 +231,42 @@ def test_pdf_prints_business_location_row(location, expected):
         assert "Nama Usaha" in text
         assert "Lokasi Usaha" in text
         assert f": {expected}" in text
+
+
+def test_halal_declaration_only_for_producers():
+    from app.services.documents import applicable_document_types
+
+    assert "surat_ikrar_halal" in applicable_document_types("56101")  # restaurant
+    assert "surat_ikrar_halal" in applicable_document_types("10794")  # producer
+    assert "surat_ikrar_halal" not in applicable_document_types("47711")  # clothing retail
+    assert "surat_ikrar_halal" not in applicable_document_types("47112")  # grocery reseller
+
+
+def test_activity_description_falls_back_to_clean_sentence(monkeypatch):
+    from types import SimpleNamespace
+
+    from app.services import documents
+
+    monkeypatch.setattr(documents, "_llm_rewrite", lambda *a, **k: None)
+    documents._describe_cached.cache_clear()
+    profile = SimpleNamespace(
+        description="Saya buka rumah makan masakan Padang di ruko sewaan di Depok, pelanggan bisa makan di tempat atau\nbungkus. Karyawan 4 orang",
+        location="Depok",
+        business_scale="mikro",
+        kbli_code="56101",
+    )
+    text = documents._activity_description(profile, "Restoran")
+    assert "Saya" not in text
+    assert "\n" not in text
+    assert "Restoran" in text and "56101" in text and "Depok" in text and text.endswith(".")
+
+
+def test_activity_description_uses_llm_when_available(monkeypatch):
+    from types import SimpleNamespace
+
+    from app.services import documents
+
+    monkeypatch.setattr(documents, "_llm_rewrite", lambda *a, **k: "Usaha rumah makan Padang di Depok.")
+    documents._describe_cached.cache_clear()
+    profile = SimpleNamespace(description="x y z", location="Depok", business_scale="mikro", kbli_code="56101")
+    assert documents._activity_description(profile, "Restoran") == "Usaha rumah makan Padang di Depok."
