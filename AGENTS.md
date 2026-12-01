@@ -5,13 +5,15 @@ Compliance checklist app for Indonesian micro/small F&B and retail businesses. F
 ## Standing decisions
 
 - **No Azure.** The department Azure account is not available. Do not add Azure SDKs, Azure OpenAI, App Service, Azure Queue, or Azure Blob. See [docs/infra.md](docs/infra.md) and [docs/ai-stack.md](docs/ai-stack.md).
-- **Cloud & Hosting Stack (Option A — Free Tier; Option B — Self-Hosted VPS Pending):**
-  - **Frontend:** **Vercel** (Next.js in `frontend/`), or Dockerized Next.js standalone on VPS.
-  - **Backend API:** **Render / Vercel** (Dockerized FastAPI in `backend/`), or Dockerized FastAPI on VPS behind Caddy/Nginx + Cloudflare Proxy.
-  - **Database + Vector Store:** **Supabase PostgreSQL + `pgvector`** (`DATABASE_URL` via SQLAlchemy + Alembic; local dev and VPS use `pgvector/pgvector:pg16` in `docker-compose.yml`).
-  - **File Storage:** **Supabase Storage** (`generated-documents` bucket for generated PDFs, replacing Azure Blob `#32`), with built-in automatic fallback to direct FastAPI streaming (`/api/v1/documents/download/*`) when running on VPS without external object storage (or Cloudflare R2 / MinIO if S3 bucket is required).
+- **Cloud & Hosting Stack (production = self-hosted on one Tencent Cloud Lighthouse VPS, live at https://legalyst.duckdns.org):**
+  - **Deployment:** `docker-compose.prod.yml` (Caddy, Next.js, FastAPI, Postgres) on Ubuntu 22.04. Architecture, runbook and diagram: [docs/cloud-architecture.md](docs/cloud-architecture.md). The earlier Vercel / Render / Supabase layout in [docs/infra.md](docs/infra.md) is retired.
+  - **Frontend:** Dockerized Next.js standalone (`frontend/Dockerfile`).
+  - **Backend API:** Dockerized FastAPI (`backend/Dockerfile`, build context = repo root because the app reads `data/`), behind Caddy with automatic HTTPS.
+  - **Database + Vector Store:** **PostgreSQL 16 + `pgvector`** in a container on an internal Docker network (`DATABASE_URL` via SQLAlchemy + Alembic). Local dev uses `docker-compose.yml`. Daily `pg_dump` via `deploy/backup.sh`.
+  - **File Storage:** generated PDFs are streamed by FastAPI (`/api/v1/documents/download/*`). Supabase Storage is optional and unused in production.
   - **Async Jobs:** **FastAPI `BackgroundTasks`** in-process (replacing Azure Queue `#32`).
-- **AI = Google AI (`gemini-2.5-flash`) & Meta developer platform API (`muse-spark-1.3`)** for generation and chat. Since Meta API credits may be exhausted, **Google AI (`gemini-2.5-flash`)** is the primary zero-cost/low-cost fallback (sharing `GEMINI_API_KEY` with embeddings), alongside OpenAI-compatible alternatives (`gpt-4o-mini` / `deepseek-chat`). Keep `base_url` and model name configurable via env vars. Embeddings: Google AI (`gemini-embedding-001` with `output_dimensionality=1536`, L2-normalized). See [docs/ai-stack.md](docs/ai-stack.md).
+  - **Security baseline:** Lighthouse firewall allows only 22/80/443, `ufw` + `fail2ban`, key-only SSH, no secrets in Git (`.env.prod` lives on the server only).
+- **AI = Google AI (Gemini)** for generation, chat and embeddings, using one `GEMINI_API_KEY`. The Meta API key and OpenRouter/DeepSeek keys are revoked and unused. Keep provider, `base_url` and model names configurable via env vars. Embeddings: `gemini-embedding-001` with `output_dimensionality=1536`, L2-normalized. See [docs/ai-stack.md](docs/ai-stack.md).
 - **RAG, not training.** No model is trained or fine-tuned.
 - **Database schema:** `regulation_chunks.embedding` is `vector(1536)` and needs a migration if the embedding model dimension ever changes (see [docs/schema.md](docs/schema.md)).
 - **Data:** the obligations corpus follows `data/TEMPLATE_obligations.csv` and `data/README.md`. Each row needs `source_url` and `source_article`.
