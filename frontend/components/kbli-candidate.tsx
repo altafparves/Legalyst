@@ -22,7 +22,7 @@ export function KbliCandidateRow({
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        "flex w-full flex-col items-start gap-sm rounded-md p-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-accent",
+        "flex w-full flex-col items-start gap-sm rounded-md p-lg text-left lg:h-full lg:rounded-lg lg:border lg:border-border-subtle lg:p-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-accent",
         selected ? "bg-bg-inverse text-text-on-inverse" : "bg-bg-surface text-text-primary",
       )}
     >

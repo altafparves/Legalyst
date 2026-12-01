@@ -29,7 +29,7 @@ export function DocumentRow({
   onRetry: () => void;
 }) {
   return (
-    <li className="space-y-md py-lg">
+    <li className="space-y-md py-lg lg:flex lg:flex-col lg:justify-between lg:rounded-lg lg:border lg:border-border-subtle lg:bg-bg-surface lg:p-xl">
       <div className="flex items-start gap-md">
         <Icon name="description" className="text-text-brand" />
         <div className="min-w-0 space-y-2xs">

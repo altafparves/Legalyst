@@ -165,14 +165,14 @@ export function BusinessProfiler() {
             Berikut kode jenis usaha (KBLI) yang paling dekat dengan cerita Anda. Pilih yang paling sesuai.
           </p>
         </div>
-        <div role="radiogroup" aria-label="Kandidat kode KBLI" className="space-y-md">
+        <div role="radiogroup" aria-label="Kandidat kode KBLI" className="space-y-md lg:grid lg:grid-cols-3 lg:gap-lg lg:space-y-0">
           {candidates.map((c) => (
             <KbliCandidateRow key={c.code} candidate={c} selected={selected === c.code} onSelect={() => setSelected(c.code)} />
           ))}
         </div>
-        <div className="space-y-md">
+        <div className="space-y-md lg:flex lg:flex-row-reverse lg:justify-end lg:gap-md lg:space-y-0">
           <Button
-            className="w-full"
+            className="w-full lg:w-fit lg:px-2xl"
             disabled={!selected}
             onClick={() => {
               const chosen = candidates.find((c) => c.code === selected);
@@ -181,7 +181,7 @@ export function BusinessProfiler() {
           >
             Lanjut ke checklist
           </Button>
-          <Button variant="outline" className="w-full" onClick={() => setStep("manual")}>
+          <Button variant="outline" className="w-full lg:w-fit lg:px-2xl" onClick={() => setStep("manual")}>
             Pilih sendiri
           </Button>
         </div>
@@ -215,8 +215,8 @@ export function BusinessProfiler() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-xl">
-      <div className="space-y-sm">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-xl lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-2xl">
+      <div className="space-y-sm lg:col-span-2">
         <p className="text-label uppercase text-text-secondary">Langkah 1 dari 2</p>
         <h2 className="text-h1 text-text-brand">Ceritakan usaha Anda</h2>
         <p className="text-body-1 text-text-secondary">
@@ -259,7 +259,17 @@ export function BusinessProfiler() {
         />
       </Field>
 
-      <div className="space-y-sm">
+      {submitError && (
+        <p role="alert" className="text-body-2 text-text-danger">
+          {submitError}
+        </p>
+      )}
+
+      <Button type="submit" className="order-1 w-full lg:order-none lg:w-fit lg:px-2xl">
+        Cari jenis usaha
+      </Button>
+
+      <div data-aside className="space-y-sm lg:col-start-2 lg:row-span-5 lg:row-start-2 lg:self-start lg:rounded-lg lg:bg-bg-surface lg:p-xl lg:shadow-sheet">
         <p className="text-body-2 text-text-secondary">Contoh cepat</p>
         <div className="flex flex-wrap gap-sm">
           {EXAMPLES.map((chip) => (
@@ -277,16 +287,6 @@ export function BusinessProfiler() {
           ))}
         </div>
       </div>
-
-      {submitError && (
-        <p role="alert" className="text-body-2 text-text-danger">
-          {submitError}
-        </p>
-      )}
-
-      <Button type="submit" className="w-full">
-        Cari jenis usaha
-      </Button>
     </form>
   );
 }

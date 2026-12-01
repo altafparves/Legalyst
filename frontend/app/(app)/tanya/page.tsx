@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "Tanya aturan | Legalyst" };
 export default function TanyaPage() {
   return (
     <Screen>
-      <TopBar variant="back" title="Tanya aturan" />
+      <div className="lg:hidden">
+        <TopBar variant="back" title="Tanya aturan" />
+      </div>
+      <h1 className="hidden text-h1 lg:block">Tanya aturan</h1>
       <ChatAsk />
     </Screen>
   );

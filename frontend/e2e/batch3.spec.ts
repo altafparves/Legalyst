@@ -105,7 +105,7 @@ test.describe("legal sheet", () => {
     const secondary = sheet.getByRole("button", { name: "Tutup" }).last();
     expect(await primary.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
     expect(await secondary.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
-    await expect(sheet.locator('[data-slot="sheet-handle"]')).toBeVisible();
+    if ((page.viewportSize()?.width ?? 0) < 1024) await expect(sheet.locator('[data-slot="sheet-handle"]')).toBeVisible();
     await expect(sheet.getByRole("button", { name: "Tutup" })).toHaveCount(2); // X and bottom button
 
     await page.keyboard.press("Escape");
@@ -140,9 +140,11 @@ test.describe("chat answer", () => {
     await expect(page.getByText(/panduan umum, bukan nasihat hukum/)).toHaveCount(0);
     await expect(page.getByText(/panduan awal berbasis regulasi resmi/)).toHaveCount(1);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const nav = (await page.getByRole("navigation", { name: "Menu utama" }).boundingBox())!;
-    const last = (await page.locator("main p").last().boundingBox())!;
-    expect(last.y + last.height).toBeLessThanOrEqual(nav.y);
+    if ((page.viewportSize()?.width ?? 0) < 1024) {
+      const nav = (await page.getByRole("navigation", { name: "Menu utama" }).boundingBox())!;
+      const last = (await page.locator("main p").last().boundingBox())!;
+      expect(last.y + last.height).toBeLessThanOrEqual(nav.y);
+    }
   });
 });
 

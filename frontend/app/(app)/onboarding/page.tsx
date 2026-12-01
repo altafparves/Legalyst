@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function OnboardingPage() {
   return (
-    <Screen>
+    <Screen className="lg:max-w-[1128px]">
       <TopBar variant="back" title="Profil usaha" />
       <BusinessProfiler />
       <DisclaimerBanner />
