@@ -63,7 +63,7 @@ erDiagram
 - **`business_profiles`** — one row per user (upserted via `POST /api/v1/business-profile` and loaded via `GET /api/v1/business-profile`, #77); `kbli_code` is validated against the 313 5-digit codes in `data/kbli_2025.csv`, `business_scale` stores `'mikro'` or `'kecil'`, `risk_tier` stores the OSS-RBA risk tier, and `is_manual_override` records whether the KBLI was AI-suggested or manually overridden (`FR 3`, migration `2a8f4c1e9b01`).
 - **`obligations`** — the compiled regulation corpus (OSS/PIRT/HALAL/SPT). Columns mirror [`data/TEMPLATE_obligations.csv`](../data/TEMPLATE_obligations.csv) — see [`data/README.md`](../data/README.md) for the fill-in rules. `obligations` isn't linked by a foreign key to `business_profiles`; the checklist match is computed at query time by intersecting `kbli_scope`/`business_scale`/`risk_tier`, not stored as a relation.
 - **`regulation_chunks`** — embedded text chunks for retrieval. `embedding` is `vector(1536)` (matches Google AI `gemini-embedding-001` with `output_dimensionality=1536`, L2-normalized — see [`docs/ai-stack.md`](ai-stack.md)) with an HNSW index (`vector_cosine_ops`) for cosine-similarity search.
-- **`generated_documents`** — output of the Sprint-3 document generator; `file_url` points at the `generated-documents` bucket in **Supabase Storage** (replaces Azure Blob Storage `#32` — see [`docs/infra.md`](infra.md)).
+- **`generated_documents`** — output of the Sprint-3 document generator; `file_url` records where the PDF is served from (`/api/v1/documents/download/*`).
 
 ## FastAPI v1 OpenAPI Contract (`/api/v1/*`, #83 & #77)
 
@@ -88,8 +88,8 @@ cd backend
 alembic upgrade head
 ```
 
-Against **Supabase PostgreSQL** (production/staging — replaces Azure Postgres `#5`): point `DATABASE_URL` at the Supabase Session Pooler connection string (`postgresql+psycopg://...`, stored in GitHub Secrets / Render env vars, never committed) and run the same `alembic upgrade head`. See [`docs/infra.md`](infra.md) for full setup details.
+Production runs PostgreSQL 16 with pgvector in a container (see [`cloud-architecture.md`](cloud-architecture.md)). Run `alembic upgrade head` against it, with `DATABASE_URL` set in the environment and never committed, before deploying new code.
 
 ## Status
 
-Written and verified against a fresh local Postgres 16 + pgvector container (`docker compose down -v` → `docker compose up -d postgres` → `alembic upgrade head` → all 5 tables, the `vector(1536)` column, and the HNSW index all confirmed; downgrade/re-upgrade round-trip and `ruff check` also verified, on Python 3.12 — see the backend README's Python-version note). Ready to run against Supabase PostgreSQL (`#5` refactored to Supabase — see [`docs/infra.md`](infra.md)).
+Written and verified against a fresh local Postgres 16 + pgvector container (`docker compose down -v` → `docker compose up -d postgres` → `alembic upgrade head` → all 5 tables, the `vector(1536)` column, and the HNSW index all confirmed; downgrade/re-upgrade round-trip and `ruff check` also verified, on Python 3.12 — see the backend README's Python-version note).
