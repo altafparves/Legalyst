@@ -38,19 +38,20 @@ export default function ProfilPage() {
         <p className="text-body-1 text-text-secondary">Data usaha dan akun Anda.</p>
       </div>
 
-      <section className="space-y-md">
+      <div className="space-y-xl lg:grid lg:grid-cols-2 lg:items-start lg:gap-xl lg:space-y-0">
+      <section className="space-y-md lg:rounded-lg lg:bg-bg-surface lg:p-xl lg:shadow-sheet">
         <h2 className="text-h3">Usaha Anda</h2>
         <dl className="divide-y divide-border-subtle">
           <Row label="Nama usaha" value={profile?.businessName} />
           <Row label="Kode jenis usaha (KBLI)" value={profile && `${profile.kbli.code} · ${profile.kbli.title}`} />
           <Row label="Skala dan lokasi" value={profile && `Mikro${profile.location ? ` · ${profile.location}` : ""}`} />
         </dl>
-        <Link href="/onboarding" className={buttonVariants({ variant: "outline", className: "w-full" })}>
+        <Link href="/onboarding" className={buttonVariants({ variant: "outline", className: "w-full lg:w-fit lg:px-2xl" })}>
           Ubah profil usaha
         </Link>
       </section>
 
-      <section className="space-y-md">
+      <section className="space-y-md lg:rounded-lg lg:bg-bg-surface lg:p-xl lg:shadow-sheet">
         <h2 className="text-h3">Akun</h2>
         <dl>
           <Row label="Email" value={email} />
@@ -58,7 +59,7 @@ export default function ProfilPage() {
         </dl>
         <Button
           variant="outline"
-          className="w-full"
+          className="w-full lg:w-fit lg:px-2xl"
           onClick={() => {
             clearToken();
             setProfile(null);
@@ -68,6 +69,7 @@ export default function ProfilPage() {
           Keluar
         </Button>
       </section>
+      </div>
     </Screen>
   );
 }

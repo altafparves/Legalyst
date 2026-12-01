@@ -1,6 +1,6 @@
 # Legalyst Design System (v2, P0)
 
-Sumber kebenaran: file Figma `Legalyst` (key `GpKZlLSKejLO58h1YABGJn`), page **Main playground**. Dokumen ini mencatat token dan aturan yang sama supaya bisa dipakai di kode (Next.js + Tailwind v4 + shadcn/ui). Jika Figma dan dokumen ini berbeda, Figma yang benar; perbarui dokumen ini.
+Sumber kebenaran: file Figma `Legalyst`, page **Main playground**. Dokumen ini mencatat token dan aturan yang sama supaya bisa dipakai di kode (Next.js + Tailwind v4 + shadcn/ui). Jika Figma dan dokumen ini berbeda, Figma yang benar; perbarui dokumen ini.
 
 Page **Design System** di file yang sama adalah milik Dimas (moodboard v1). Tidak dipakai sebagai token v2 dan jangan diubah.
 
@@ -158,4 +158,3 @@ QA visual dan aksesibilitas (#126, 30 Nov 2026, lebar 390px, mode contoh):
 
 Catatan: nav bawah berbentuk pil adalah pola app. Untuk web perlu ditinjau ulang saat versi desktop dibuat (mis. header atas pada layar lebar).
 
-Project Stitch "Legalyst v2 (P0)" (ID 6641840150252780044) memakai palet lama dan hanya berisi screen Onboarding. Anggap eksplorasi saja, bukan acuan token.

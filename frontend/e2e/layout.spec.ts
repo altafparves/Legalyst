@@ -34,6 +34,7 @@ async function seed(page: Page, obligations = OBLIGATIONS) {
 }
 
 test.describe("bottom nav", () => {
+  test.skip(({ viewport }) => (viewport?.width ?? 0) >= 1024, "bottom nav is mobile only");
   test("is docked, slim and has no pill", async ({ page }) => {
     await seed(page);
     await page.goto("/");
@@ -80,12 +81,13 @@ test.describe("dashboard checklist", () => {
       const s = getComputedStyle(el);
       return s.maskImage || s.webkitMaskImage;
     });
-    expect(mask).not.toBe("none");
+    if ((page.viewportSize()?.width ?? 0) < 1024) expect(mask).not.toBe("none");
     const li = page.locator("main ul > li").first();
     const badge = (await li.getByRole("button", { name: /PP No\./ }).boundingBox())!;
     const done = (await li.getByRole("button", { name: /Tandai selesai/ }).boundingBox())!;
-    expect(done.y - (badge.y + badge.height), "gap between citation badge and buttons").toBeGreaterThanOrEqual(8);
+    if ((page.viewportSize()?.width ?? 0) < 1024) expect(done.y - (badge.y + badge.height), "gap between citation badge and buttons").toBeGreaterThanOrEqual(8);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    if ((page.viewportSize()?.width ?? 0) >= 1024) return;
     const nav = (await page.getByRole("navigation", { name: "Menu utama" }).boundingBox())!;
     const btn = (await page.getByRole("link", { name: /Generate Dokumen/ }).boundingBox())!;
     expect(btn.y + btn.height).toBeLessThanOrEqual(nav.y);
@@ -99,8 +101,10 @@ test.describe("beranda", () => {
     const tanya = page.getByRole("link", { name: /Tanya soal aturan/ });
     await expect(tanya).toBeVisible();
     const box = (await tanya.boundingBox())!;
-    const nav = (await page.getByRole("navigation", { name: "Menu utama" }).boundingBox())!;
-    expect(box.y + box.height).toBeLessThanOrEqual(nav.y);
+    if ((page.viewportSize()?.width ?? 0) < 1024) {
+      const nav = (await page.getByRole("navigation", { name: "Menu utama" }).boundingBox())!;
+      expect(box.y + box.height).toBeLessThanOrEqual(nav.y);
+    }
     const bar = page.getByRole("progressbar", { name: "Kemajuan kewajiban" });
     await expect(bar).toHaveAttribute("aria-valuenow", "0");
     const item = page.locator("main section", { has: page.getByRole("heading", { name: "Berikutnya" }) }).locator("li").first();
