@@ -44,4 +44,4 @@ Empty or under 10 characters: 422. Over 1000 characters: 422. Prompt injection i
 | Playwright live (`test:live`) against the real backend | passed, before and after the fixes |
 
 ## Not covered
-Postgres + pgvector retrieval, Alembic migrations, Supabase Storage upload, Meta `muse-spark` (not wired, B-04), Docker compose for the VPS, Sadewa and Anton in the browser UI, real devices.
+Postgres + pgvector retrieval, Alembic migrations, Docker compose for the VPS, Sadewa and Anton in the browser UI, real devices.

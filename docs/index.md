@@ -2,15 +2,14 @@
 
 ## Group Identity
 
-- Senior Project
+Capstone project, **Group 5**.
 
-
-| Name | NIU | Role |
-|---|---|---|
-|Altaf Parves Shua Ilham| 24/536741/TK/59565 | Backend Engineer |
-| Calvin  |24/532894/TK/59025 | AI Engineer |
-|Diffie Alfierie Iswanto | 24/533049/TK/59056 | Frontend & UI/UX Designer |
-|M Dimas Dwi Ananda |24/536904/TK/59594 | Frontend & UI/UX Designer |
+| Name | Role |
+|---|---|
+| Altaf Parves Shua Ilham | Backend Engineer |
+| Calvin | AI Engineer |
+| Diffie Alfierie Iswanto | Frontend & UI/UX Designer |
+| M Dimas Dwi Ananda | Frontend & UI/UX Designer |
 
 ## Product
 
@@ -56,7 +55,7 @@ Mobile-first low-fidelity wireframes for the core screens, covering the primary 
 
 ## Final Screens (High-Fidelity)
 
-Captured from the production build at 390 px (phone) after the Figma redesign, with persona A from the [demo script](demo-script.md): a home producer of banana and cassava chips. The build runs in demo mode, so documents are labelled "Contoh".
+Captured from the production build at 390 px (phone) after the Figma redesign,, using a home producer of banana and cassava chips as the example business. The build runs in demo mode, so documents are labelled "Contoh".
 
 | Screen 1: Smart Onboarding (`/onboarding`) | Screen 2: Compliance Wizard (`/dashboard`) | Screen 3: Draft Documents (`/documents`) |
 |:-:|:-:|:-:|
@@ -64,25 +63,19 @@ Captured from the production build at 390 px (phone) after the Figma redesign, w
 
 ## KBLI Matching Evaluation
 
-Benchmark: 20 Indonesian MSME descriptions written in everyday language (`data/kbli_eval.csv`), matched against 313 F&B and retail KBLI 2025 codes. Full method and cost analysis in [meta-model-research.md](meta-model-research.md).
+Measured on 2026-12-01 with embeddings only (no re-ranking): 26 Indonesian MSME descriptions written in everyday language (`data/kbli_eval.csv`), matched against the 313 F&B and retail KBLI 2025 codes.
 
 | Method | Top-1 | Top-3 |
 |---|---|---|
-| BM25 keyword baseline | 60% (12/20) | 75% (15/20) |
-| Google `gemini-embedding-001` (1536 dims) | 90% (18/20) | **100% (20/20)** |
-| Embedding + Meta `muse-spark-1.3` re-rank | 100% (20/20) | 100% (20/20) |
+| Google `gemini-embedding-001` (1536 dims) | 81% (21/26) | 96% (25/26) |
 
-The target was at least 80% Top-3; embeddings alone reach 100%.
+The target was at least 80% Top-3. Reproduce with `python scripts/eval_embedding.py`; method notes in [ai-stack.md](ai-stack.md).
 
 ## Usability Testing
 
 Moderated sessions with at least three F&B and retail MSME owners on their own phones, covering the three core tasks (find KBLI, read the checklist, download documents). The test script, results and findings triage are in [usability-testing.md](usability-testing.md).
 
 **Summary of findings:** _to be added after the sessions (#72)._
-
-## Demo
-
-A repeatable five-minute live demo with three pre-tested personas and fallback steps is in [demo-script.md](demo-script.md).
 
 ## Product Goals
 

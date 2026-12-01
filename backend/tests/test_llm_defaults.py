@@ -1,4 +1,4 @@
-"""Guards for LLM defaults that broke in production-like testing (see docs/testing/bug-log.md)."""
+"""Guards for LLM defaults that broke in production-like testing."""
 from app.config import Settings
 
 RETIRED_MODELS = {"gemini-2.5-flash", "gemini-2.5-flash-lite"}
