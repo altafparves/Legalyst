@@ -28,9 +28,13 @@ def client():
         finally:
             db.close()
 
+    previous = app.dependency_overrides.get(get_db)
     app.dependency_overrides[get_db] = override
     yield TestClient(app)
-    app.dependency_overrides.pop(get_db, None)
+    if previous is not None:
+        app.dependency_overrides[get_db] = previous
+    else:
+        app.dependency_overrides.pop(get_db, None)
 
 
 PW = "Passw0rd!demo"
