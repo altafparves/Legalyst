@@ -93,6 +93,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     const nextErrors = validate(mode, values);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -161,7 +162,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           {mode === "register" &&
             field("confirmPassword", "Ulangi kata sandi", { type: "password", autoComplete: "new-password" })}
 
-          <Button type="submit" className="w-full" disabled={pending}>
+          <Button type="submit" className="w-full" loading={pending}>
             {pending ? text.pending : text.submit}
           </Button>
         </form>

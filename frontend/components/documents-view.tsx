@@ -12,6 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Icon } from "@/components/ui/icon";
 import { apiErrorDetail, apiErrorMessage } from "@/lib/api";
+import { clearCache, readCache, writeCache } from "@/lib/query-cache";
 import {
   DOCUMENTS,
   downloadAllDocuments,
@@ -73,13 +74,31 @@ export function DocumentsView() {
   const [zipState, setZipState] = useState<DownloadState>("idle");
   const [pollRun, setPollRun] = useState(0);
 
-  // Generate once per profile (and on "Coba lagi").
+  const docsKey = profile
+    ? `documents|${JSON.stringify([profile.kbli.code, profile.description, profile.businessName, profile.location, profile.scale])}`
+    : "";
+
+  // Show a saved list immediately (state derived during render, not in an effect).
+  const [seededKey, setSeededKey] = useState("");
+  if (docsKey && attempt === 0 && seededKey !== docsKey) {
+    setSeededKey(docsKey);
+    const cached = readCache<GeneratedDocument[]>(docsKey);
+    if (cached) {
+      setDocs(cached);
+      setGenState("done");
+    }
+  }
+
+  // Generate once per profile (and on "Coba lagi"). A finished list for the same profile is
+  // reused from the cache, so reopening this tab makes no API calls.
   useEffect(() => {
     if (!profile) return;
+    if (attempt === 0 && readCache<GeneratedDocument[]>(docsKey)) return;
     let cancelled = false;
     syncAndGenerateDocuments(profile).then(
       (result) => {
         if (cancelled) return;
+        if (result.every((d) => d.status === "ready")) writeCache(docsKey, result);
         setDocs(result);
         setGenState("done");
         setPollRun((n) => n + 1);
@@ -94,7 +113,7 @@ export function DocumentsView() {
     return () => {
       cancelled = true;
     };
-  }, [profile, attempt]);
+  }, [profile, attempt, docsKey]);
 
   const hasPending = docs.some((d) => d.status === "pending");
 
@@ -235,6 +254,7 @@ export function DocumentsView() {
             type="button"
             className="w-full"
             onClick={() => {
+              clearCache(docsKey);
               setGenState("loading");
               setAttempt((n) => n + 1);
             }}

@@ -20,7 +20,13 @@ export function groupObligations(obligations: Obligation[], done: Set<string>, t
 
 export const TRACK_TAG: Record<ObligationTrack, string> = { OSS: "OSS-RBA", PIRT: "PIRT", HALAL: "Halal", SPT: "SPT" };
 
-// shortcut: no obligation-to-document mapping in the data, so this goes by track; upgrade when the API returns one.
+// Obligations whose requirement is fulfilled by one of the generated drafts (see backend DOCUMENT_CLAUSES).
+const DOCUMENT_OBLIGATIONS = new Set([
+  "OSS-002", "OSS-003", "OSS-005", "OSS-010", // surat pernyataan mandiri: K3L, lingkungan/SPPL, tata ruang
+  "PIRT-001", "PIRT-004", "PIRT-005", // komitmen higienitas & sanitasi P-IRT
+  "HALAL-002", "HALAL-003", // surat ikrar halal (self-declare)
+]);
+
 export function hasDocument(o: Obligation) {
-  return o.track !== "SPT";
+  return DOCUMENT_OBLIGATIONS.has(o.obligation_id);
 }

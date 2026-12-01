@@ -18,8 +18,10 @@ test("track filter and empty input", () => {
   expect(groupObligations([], new Set())).toEqual({ todo: [], verify: [], finished: [] });
 });
 
-test("hasDocument by track", () => {
-  expect(["OSS", "PIRT", "HALAL", "SPT"].map((t) => hasDocument(ob("x", t as Obligation["track"])))).toEqual([true, true, true, false]);
+test("hasDocument only for obligations that have a matching draft", () => {
+  const has = (id: string) => hasDocument(ob(id, id.split("-")[0] as Obligation["track"]));
+  expect(["OSS-003", "OSS-005", "PIRT-005", "HALAL-002", "HALAL-003"].map(has)).toEqual([true, true, true, true, true]);
+  expect(["OSS-011", "OSS-012", "HALAL-001", "SPT-001"].map(has)).toEqual([false, false, false, false]);
 });
 
 test("todo is ordered NIB/OSS first, then PIRT, Halal, SPT, keeping input order inside a track", () => {

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import io
+import json
+from functools import lru_cache
 import os
 import zipfile
 
@@ -237,7 +239,7 @@ def render_document_pdf_bytes(
         pdf.multi_cell(
             0,
             5.5,
-            _sanitize_latin1(profile.description or "-"),
+            _sanitize_latin1(_activity_description(profile, kbli_title)),
             new_x=XPos.LMARGIN,
             new_y=YPos.NEXT,
         )
@@ -360,7 +362,7 @@ def render_document_pdf_bytes(
             f"Lokasi Usaha: {profile.location or '-'}",
             f"Kode KBLI 2025: {kbli_code} - {kbli_title}",
             f"Skala Usaha: {profile.business_scale} | Risiko: {profile.risk_tier}",
-            f"Deskripsi: {profile.description}",
+            f"Deskripsi: {_activity_description(profile, kbli_title)}",
             *clauses,
             f"Disclaimer: {LEGAL_DISCLAIMER_ID}",
         ]
@@ -407,6 +409,55 @@ def _background_upload_to_supabase(
     upload_pdf_to_supabase(storage_path=storage_path, pdf_bytes=pdf_bytes)
 
 
+# The self-declare ikrar is for businesses that make/process food (HALAL-001..005); resellers of
+# certified packaged goods (HALAL-007) and non-food businesses do not file one.
+_HALAL_PRODUCER_IDS = frozenset(f"HALAL-00{i}" for i in range(1, 6))
+
+
+def _llm_rewrite(description: str, kbli_title: str, location: str, scale: str) -> str | None:
+    """Ask the configured LLM for a formal 1-2 sentence description; None if unavailable."""
+    from app.services.compliance import _generate_grounded_json
+
+    parsed = _generate_grounded_json(
+        "Anda menulis dokumen resmi UMKM Indonesia. Ubah uraian pemilik usaha menjadi 1-2 kalimat "
+        "formal orang ketiga dalam Bahasa Indonesia untuk kolom 'Deskripsi Kegiatan Usaha'. "
+        "Gunakan hanya fakta dari uraian; jangan menambah fakta, angka, atau klaim hukum. "
+        'Balas JSON: {"deskripsi": "..."}.',
+        json.dumps(
+            {"uraian": description, "bidang_kbli": kbli_title, "lokasi": location, "skala": scale},
+            ensure_ascii=False,
+        ),
+    )
+    text = str((parsed or {}).get("deskripsi") or "").strip()
+    return text if 20 <= len(text) <= 600 else None
+
+
+@lru_cache(maxsize=256)
+def _describe_cached(description: str, kbli_code: str, kbli_title: str, location: str, scale: str) -> str:
+    try:
+        text = _llm_rewrite(description, kbli_title, location, scale)
+    except Exception:
+        text = None
+    if text:
+        return " ".join(text.split())
+    where = f", berlokasi di {location}" if location else ""
+    return (
+        f"Usaha bergerak di bidang {kbli_title} (KBLI {kbli_code}){where}, "
+        f"dengan skala usaha {scale}."
+    )
+
+
+def _activity_description(profile: BusinessProfile, kbli_title: str) -> str:
+    """Formal one-liner for the PDF instead of echoing the owner's raw text."""
+    return _describe_cached(
+        " ".join((profile.description or "").split()),
+        (profile.kbli_code or "").strip(),
+        kbli_title,
+        (profile.location or "").strip(),
+        profile.business_scale or "mikro",
+    )
+
+
 def applicable_document_types(kbli_code: str) -> list[DocumentTypeLiteral]:
     """Documents that make sense for a KBLI, derived from the obligations corpus.
 
@@ -420,7 +471,7 @@ def applicable_document_types(kbli_code: str) -> list[DocumentTypeLiteral]:
             continue
         track = (row.get("track") or "").strip().upper()
         exempt = (row.get("requirement_text") or "").lstrip().lower().startswith("pengecualian")
-        if track == "HALAL" and not exempt:
+        if track == "HALAL" and not exempt and row.get("obligation_id") in _HALAL_PRODUCER_IDS:
             has_halal = True
         elif track == "PIRT" and not exempt:
             has_pirt = True
